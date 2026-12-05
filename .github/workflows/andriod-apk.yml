@@ -1,11 +1,16 @@
-
 name: Build Stillspace APK
 
 on:
   push:
-    branches: [main, master]
+    branches:
+      - main
+      - master
+
   pull_request:
-    branches: [main, master]
+    branches:
+      - main
+      - master
+
   workflow_dispatch:
 
 permissions:
@@ -17,38 +22,49 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      # Get project source code
+      - name: Checkout repository
+        uses: actions/checkout@v6
 
+      # Install Node.js
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
+      # Install Java 17
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
+      # Install Android SDK
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
-      - name: Install Gradle
-        uses: gradle/actions/setup-gradle@v4
+      # Install compatible Gradle 8.7
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.7'
 
+      # Install project dependencies
       - name: Install dependencies
         run: npm ci
 
-      - name: Build web app and sync Android
+      # Build web app and sync Android assets
+      - name: Build and sync Stillspace
         run: npm run sync:android
 
+      # Generate debug APK
       - name: Build debug APK
         run: gradle --no-daemon -p android assembleDebug
 
+      # Upload generated APK
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
