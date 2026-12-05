@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Stillspace">
+  <defs>
+    <linearGradient id="bg" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#3f6552"/>
+      <stop offset="1" stop-color="#16251d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="60%">
+      <stop offset="0" stop-color="#9fc4ad" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#9fc4ad" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb" cx="38%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#fffdf6"/>
+      <stop offset=".55" stop-color="#e3ecdd"/>
+      <stop offset="1" stop-color="#9dbca9"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".35"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/><rect width="512" height="512" rx="116" fill="url(#glow)"/>
+  <g transform="translate(0 8)">
+    <ellipse cx="256" cy="356" rx="196" ry="46" fill="none" stroke="#e8efe2" stroke-opacity=".16" stroke-width="5"/>
+    <ellipse cx="256" cy="356" rx="138" ry="32" fill="none" stroke="#e8efe2" stroke-opacity=".3" stroke-width="5"/>
+    <ellipse cx="256" cy="356" rx="80" ry="18" fill="none" stroke="#e8efe2" stroke-opacity=".55" stroke-width="5"/>
+    <circle cx="256" cy="230" r="104" fill="url(#orb)"/>
+    <circle cx="256" cy="230" r="102" fill="none" stroke="url(#rim)" stroke-width="5"/>
+    <path d="M196 196a74 74 0 0 1 52-40" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="214" cy="182" r="6" fill="#fff" fill-opacity=".9"/>
+  </g>
+</svg>
