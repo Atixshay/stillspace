@@ -1,12 +1,14 @@
 import { useEffect } from "react";
 import { Shell } from "./components/Shell";
 import { ToastHost } from "./components/ToastHost";
-import { applyPalette, dominantMood } from "./lib/moodTheme";
+import { applyTheme, dominantMood } from "./lib/moodTheme";
+import { getTheme } from "./lib/themes";
 import { useRoute } from "./lib/router";
 import { useStore } from "./lib/store";
 import { Affirmations } from "./pages/Affirmations";
 import { Breathe } from "./pages/Breathe";
 import { Chikara } from "./pages/Chikara";
+import { Comfort } from "./pages/Comfort";
 import { Home } from "./pages/Home";
 import { Journal } from "./pages/Journal";
 import { Lock } from "./pages/Lock";
@@ -18,6 +20,8 @@ function pageFor(route: string) {
   switch (route) {
     case "mood":
       return <Mood />;
+    case "comfort":
+      return <Comfort />;
     case "affirmations":
       return <Affirmations />;
     case "journal":
@@ -37,7 +41,8 @@ export default function App() {
   const { state, unlocked } = useStore();
   const route = useRoute();
 
-  const theme = state.settings.theme;
+  const themeId = state.settings.themeId;
+  const theme = getTheme(themeId)?.mode ?? state.settings.theme;
   const level = dominantMood(state.moods);
 
   const showLock = Boolean(state.pin) && !unlocked;
@@ -45,15 +50,11 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    const color = theme === "dark" ? "#111713" : "#f4f0e7";
+    const color = applyTheme(themeId, theme, level);
     document
       .querySelectorAll('meta[name="theme-color"]')
       .forEach((meta) => meta.setAttribute("content", color));
-  }, [theme]);
-
-  useEffect(() => {
-    applyPalette(level, theme);
-  }, [level, theme]);
+  }, [themeId, theme, level]);
 
   return (
     <div className={`app ${state.settings.reduceMotion ? "reduce-motion" : ""}`}>

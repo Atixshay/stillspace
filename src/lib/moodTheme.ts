@@ -1,5 +1,6 @@
 import { MOODS, type MoodLevel } from "./moods";
 import type { MoodEntry } from "./store";
+import { THEME_PROPS, getTheme, themeVars } from "./themes";
 
 /** The accent follows the last two weeks of logged moods, applied as CSS variables. */
 type Pair = { accent: string; accent2: string };
@@ -86,6 +87,21 @@ export function applyPalette(level: MoodLevel, theme: ThemeMode) {
   root.style.setProperty("--accent", accent);
   root.style.setProperty("--accent-2", accent2);
   root.style.setProperty("--on-accent", labelOn(accent));
+}
+
+/** Apply a named theme, or the mood-driven accent when the id is "auto". Returns the page colour. */
+export function applyTheme(themeId: string, mode: ThemeMode, level: MoodLevel) {
+  const root = document.documentElement;
+  const named = getTheme(themeId);
+  if (!named) {
+    THEME_PROPS.forEach((p) => root.style.removeProperty(p));
+    applyPalette(level, mode);
+    return mode === "dark" ? "#17120e" : "#f6eddf";
+  }
+  const vars = themeVars(named);
+  for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
+  root.style.setProperty("--on-accent", labelOn(named.accent));
+  return named.bg;
 }
 
 export const moodWord = (level: MoodLevel) => MOODS[level - 1].word;

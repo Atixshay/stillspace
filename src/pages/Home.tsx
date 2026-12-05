@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Icon, MoodFace, type IconName } from "../components/Icon";
 import { MoodEditor } from "../components/MoodEditor";
 import { aiAffirmation, useAiConfig } from "../lib/ai";
-import { affirmationFor, dailyAffirmation } from "../lib/affirmations";
+import { randomAffirmation } from "../lib/affirmations";
 import { lastNDays, timeOfDay, today, weekdayShort, type DayPart } from "../lib/date";
 import { moodOf, type MoodLevel } from "../lib/moods";
 import { navigate } from "../lib/router";
@@ -20,7 +20,7 @@ const QUICK: { id: string; icon: IconName; title: string; note: string }[] = [
   { id: "chikara", icon: "spark", title: "Chikara", note: "Mentor, friend or sister" },
   { id: "journal", icon: "book", title: "Journal", note: "Write with soft sound" },
   { id: "breathe", icon: "breath", title: "Breathe", note: "Paced breathing and grounding" },
-  { id: "mood", icon: "chart", title: "Your month", note: "Calendar, report and patterns" },
+  { id: "comfort", icon: "heart", title: "Comfort", note: "Gratitude jar and self-care" },
 ];
 
 export function Home() {
@@ -33,42 +33,12 @@ export function Home() {
   const { key } = useAiConfig();
   const useAi = Boolean(key) && state.settings.useAi;
 
-  const quoteKey = `${t}|${level}`;
-  const cachedQuote = state.ai.quotes[quoteKey];
-  const [aff, setAff] = useState(
-    () => cachedQuote ?? dailyAffirmation(t, entry?.level ?? null),
-  );
+  const [aff, setAff] = useState(() => randomAffirmation(entry?.level ?? null));
   const [generating, setGenerating] = useState(false);
-
-  useEffect(() => {
-    const cached = state.ai.quotes[quoteKey];
-    if (cached) {
-      setAff(cached);
-      return;
-    }
-    setAff(dailyAffirmation(t, entry?.level ?? null));
-    if (!useAi) return;
-
-    let alive = true;
-    setGenerating(true);
-    void aiAffirmation(level).then((line) => {
-      if (!alive) return;
-      setGenerating(false);
-      if (line) {
-        setAff(line);
-        actions.cacheQuote(quoteKey, line);
-      }
-    });
-    return () => {
-      alive = false;
-      setGenerating(false);
-    };
-    // quoteKey already encodes the date and mood level.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quoteKey, useAi]);
+  const [intent, setIntent] = useState(state.intentions[t] ?? "");
 
   const another = () => {
-    const local = affirmationFor(level, aff);
+    const local = randomAffirmation(entry?.level ?? null, aff);
     setAff(local);
     if (!useAi) return;
     setGenerating(true);
@@ -114,9 +84,27 @@ export function Home() {
         <MoodEditor date={t} />
       </section>
 
+      <section className="card card--tight" aria-label="Today's intention">
+        <label className="tiny" htmlFor="intent">
+          Today's intention
+        </label>
+        <input
+          id="intent"
+          className="note-input intent"
+          placeholder="Today I'll be gentle by…"
+          value={intent}
+          maxLength={140}
+          onChange={(e) => setIntent(e.target.value)}
+          onBlur={() => actions.setIntention(t, intent)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+          }}
+        />
+      </section>
+
       <section className="card aff-card">
         <div className="between" style={{ alignItems: "baseline" }}>
-          <p className="tiny">Today's affirmation</p>
+          <p className="tiny">A line for today</p>
           {generating && <span className="tiny">Writing…</span>}
         </div>
         <p className="hand">“{aff}”</p>

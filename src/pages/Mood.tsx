@@ -183,6 +183,12 @@ export function Mood() {
                   <div className="stat-value">{found.best}</div>
                   <div className="stat-label">Longest streak</div>
                 </div>
+                {found.energy !== null && (
+                  <div className="stat">
+                    <div className="stat-value">{Math.round(found.energy)}</div>
+                    <div className="stat-label">Avg energy / 100</div>
+                  </div>
+                )}
               </div>
 
               <div className="stack-sm">

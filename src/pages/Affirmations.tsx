@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { aiAffirmation } from "../lib/ai";
-import { affirmationFor, dailyAffirmation, toneLabel } from "../lib/affirmations";
+import { randomAffirmation, toneLabel } from "../lib/affirmations";
 import { today } from "../lib/date";
 import { Icon, MoodFace } from "../components/Icon";
 import { MOODS, type MoodLevel } from "../lib/moods";
@@ -14,13 +14,13 @@ export function Affirmations() {
   const t = today();
   const level = (state.moods[t]?.level ?? 3) as MoodLevel;
   const [forLevel, setForLevel] = useState<MoodLevel>(level);
-  const [line, setLine] = useState(() => dailyAffirmation(t, level));
+  const [line, setLine] = useState(() => randomAffirmation(level));
   const [busy, setBusy] = useState(false);
   const { key } = useAiConfig();
   const useAi = Boolean(key) && state.settings.useAi;
 
   const generate = (nextLevel: MoodLevel, avoid?: string) => {
-    const local = affirmationFor(nextLevel, avoid);
+    const local = randomAffirmation(nextLevel, avoid);
     setLine(local);
     if (!useAi) return;
 
@@ -47,7 +47,7 @@ export function Affirmations() {
         <p className="tiny">Affirmations</p>
         <h1 className="h1">Lines for the day you're having</h1>
         <p className="lead">
-          Matched to your mood, so they fit the day instead of glossing over it.
+          A different line every time, matched to the kind of day you're having.
         </p>
       </header>
 

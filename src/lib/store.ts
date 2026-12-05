@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { addDays, iso, monthKey, today } from "./date";
 import type { MoodLevel } from "./moods";
 import type { ThemeMode } from "./moodTheme";
+import { getTheme } from "./themes";
 
 export type PersonaId = "mentor" | "friend" | "sister";
 
@@ -9,8 +10,12 @@ export type MoodEntry = {
   level: MoodLevel;
   note: string;
   tags: string[];
+  /** 0-100 energy slider; absent on entries logged before it existed. */
+  energy?: number;
   at: number;
 };
+
+export type Gratitude = { id: string; at: number; text: string };
 
 export type JournalEntry = {
   id: string;
@@ -34,11 +39,9 @@ export type Settings = {
   voice: boolean;
   reduceMotion: boolean;
   theme: ThemeMode;
+  /** "auto" follows recent moods; otherwise the id of a named theme. */
+  themeId: string;
   useAi: boolean;
-};
-
-export type AiMemory = {
-  quotes: Record<string, string>;
 };
 
 export type State = {
@@ -52,7 +55,11 @@ export type State = {
   chats: Record<PersonaId, ChatMsg[]>;
   persona: PersonaId;
   settings: Settings;
-  ai: AiMemory;
+  gratitude: Gratitude[];
+  /** Self-care items ticked per day. */
+  care: Record<string, string[]>;
+  /** One-line intention per day. */
+  intentions: Record<string, string>;
 };
 
 const KEY = "stillspace.v1";
@@ -74,9 +81,12 @@ export const defaultState = (): State => ({
     voice: false,
     reduceMotion: false,
     theme: "light",
+    themeId: "auto",
     useAi: true,
   },
-  ai: { quotes: {} },
+  gratitude: [],
+  care: {},
+  intentions: {},
 });
 
 function load(): State {
@@ -92,7 +102,9 @@ function load(): State {
       chats: { ...base.chats, ...(parsed.chats ?? {}) },
       moods: parsed.moods ?? {},
       journal: parsed.journal ?? [],
-      ai: { quotes: parsed.ai?.quotes ?? {} },
+      gratitude: parsed.gratitude ?? [],
+      care: parsed.care ?? {},
+      intentions: parsed.intentions ?? {},
     };
   } catch {
     return defaultState();
@@ -146,12 +158,12 @@ export const actions = {
     commit({ ...state, name: name.trim() });
   },
 
-  setMood(date: string, level: MoodLevel, note: string, tags: string[]) {
+  setMood(date: string, level: MoodLevel, note: string, tags: string[], energy?: number) {
     commit({
       ...state,
       moods: {
         ...state.moods,
-        [date]: { level, note: note.trim(), tags, at: Date.now() },
+        [date]: { level, note: note.trim(), tags, energy, at: Date.now() },
       },
     });
   },
@@ -209,20 +221,47 @@ export const actions = {
   },
 
   toggleTheme() {
+    const mode = getTheme(state.settings.themeId)?.mode ?? state.settings.theme;
     commit({
       ...state,
-      settings: {
-        ...state.settings,
-        theme: state.settings.theme === "dark" ? "light" : "dark",
-      },
+      settings: { ...state.settings, themeId: "auto", theme: mode === "dark" ? "light" : "dark" },
     });
   },
 
-  cacheQuote(key: string, text: string) {
-    const quotes = { ...state.ai.quotes, [key]: text };
-    const keys = Object.keys(quotes).slice(-120);
-    const trimmed = Object.fromEntries(keys.map((k) => [k, quotes[k]]));
-    commit({ ...state, ai: { ...state.ai, quotes: trimmed } });
+  setThemeId(id: string) {
+    const t = getTheme(id);
+    commit({
+      ...state,
+      settings: { ...state.settings, themeId: t ? t.id : "auto", theme: t ? t.mode : state.settings.theme },
+    });
+  },
+
+  addGratitude(text: string) {
+    const clean = text.trim().slice(0, 160);
+    if (!clean) return;
+    const item: Gratitude = { id: Math.random().toString(36).slice(2, 10), at: Date.now(), text: clean };
+    commit({ ...state, gratitude: [item, ...state.gratitude].slice(0, 400) });
+  },
+
+  removeGratitude(id: string) {
+    commit({ ...state, gratitude: state.gratitude.filter((g) => g.id !== id) });
+  },
+
+  toggleCare(date: string, item: string) {
+    const current = state.care[date] ?? [];
+    const next = current.includes(item) ? current.filter((c) => c !== item) : [...current, item];
+    // Keep roughly the last 60 days.
+    const care = { ...state.care, [date]: next };
+    const keys = Object.keys(care).sort().slice(-60);
+    commit({ ...state, care: Object.fromEntries(keys.map((k) => [k, care[k]])) });
+  },
+
+  setIntention(date: string, text: string) {
+    const intentions = { ...state.intentions };
+    const clean = text.trim().slice(0, 140);
+    if (clean) intentions[date] = clean;
+    else delete intentions[date];
+    commit({ ...state, intentions });
   },
 
   setPin(pin: string | null) {
@@ -253,7 +292,9 @@ export const actions = {
         onboarded: true,
         settings: { ...base.settings, ...(parsed.settings ?? {}) },
         chats: { ...base.chats, ...(parsed.chats ?? {}) },
-        ai: { quotes: parsed.ai?.quotes ?? {} },
+        gratitude: parsed.gratitude ?? [],
+        care: parsed.care ?? {},
+        intentions: parsed.intentions ?? {},
       });
       return true;
     } catch {
@@ -371,6 +412,8 @@ export type Insights = {
   hardestDay: string | null;
   weekdays: { name: string; avg: number }[];
   tags: { tag: string; avg: number; n: number }[];
+  /** Average of the energy slider, or null if it was never used. */
+  energy: number | null;
 };
 
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -381,8 +424,14 @@ export function insights(moods: Record<string, MoodEntry>): Insights {
   const sums = Array.from({ length: 7 }, () => ({ sum: 0, n: 0 }));
   const tagMap = new Map<string, { sum: number; n: number }>();
   let total = 0;
+  let energySum = 0;
+  let energyN = 0;
 
   for (const [date, e] of entries) {
+    if (typeof e.energy === "number") {
+      energySum += e.energy;
+      energyN += 1;
+    }
     const [y, m, d] = date.split("-").map(Number);
     const wd = (new Date(y, m - 1, d).getDay() + 6) % 7;
     sums[wd].sum += e.level;
@@ -417,5 +466,6 @@ export function insights(moods: Record<string, MoodEntry>): Insights {
     hardestDay: bestDay === hardestDay ? null : hardestDay,
     weekdays,
     tags,
+    energy: energyN ? energySum / energyN : null,
   };
 }

@@ -32,6 +32,13 @@ export type IconName =
   | "stars"
   | "chart"
   | "target"
+  | "heart"
+  | "jar"
+  | "more"
+  | "drop"
+  | "cup"
+  | "wind"
+  | "walk"
   | "x";
 
 const PATHS: Record<IconName, ReactNode> = {
@@ -181,6 +188,34 @@ const PATHS: Record<IconName, ReactNode> = {
       <circle cx="12" cy="12" r="8" />
       <circle cx="12" cy="12" r="4" opacity=".6" />
       <circle cx="12" cy="12" r="1" />
+    </>
+  ),
+  heart: <path d="M12 19.5S4.5 15 4.5 9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7.5 1.6c0 5.4-7.5 9.9-7.5 9.9z" />,
+  jar: (
+    <>
+      <path d="M8.5 4.5h7M9 4.5v2.2c-2 .9-3 2.4-3 4.3v6.5A2.5 2.5 0 0 0 8.5 20h7a2.5 2.5 0 0 0 2.5-2.5V11c0-1.9-1-3.4-3-4.3V4.5" />
+      <path d="M9.5 15.5h.01M13 13.5h.01M14.5 16.8h.01M11 17.8h.01" strokeWidth="2.4" />
+    </>
+  ),
+  more: (
+    <>
+      <circle cx="6.5" cy="12" r="1.2" />
+      <circle cx="12" cy="12" r="1.2" />
+      <circle cx="17.5" cy="12" r="1.2" />
+    </>
+  ),
+  drop: <path d="M12 4c3 3.7 5.5 6.4 5.5 9.5a5.5 5.5 0 0 1-11 0C6.5 10.4 9 7.7 12 4z" />,
+  cup: (
+    <>
+      <path d="M5 9h11v5a4.5 4.5 0 0 1-4.5 4.5h-2A4.5 4.5 0 0 1 5 14z" />
+      <path d="M16 10.5h1.500a2 2 0 0 1 0 4H16M8.500 4.5c-.6.8.6 1.6 0 2.5M12 4.5c-.6.8.6 1.6 0 2.5" />
+    </>
+  ),
+  wind: <path d="M3.500 9h10a2.5 2.5 0 1 0-2.400-3.100M3.500 13h14a2.5 2.5 0 1 1-2.400 3.100M3.500 17h6" />,
+  walk: (
+    <>
+      <circle cx="13" cy="5" r="1.8" />
+      <path d="M12.5 8.500 10 12l3 2.5-1 5M12.5 8.500l3 2.5 2-.5M10 12l-3 1.500" />
     </>
   ),
   x: <path d="M6 6l12 12M18 6 6 18" />,

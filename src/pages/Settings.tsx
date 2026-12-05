@@ -13,6 +13,7 @@ import {
 import { SCENES } from "../lib/audio";
 import { SAFETY_NOTE } from "../lib/chikara";
 import { actions, useStore } from "../lib/store";
+import { THEMES, themeVars, getTheme } from "../lib/themes";
 import { toast } from "../lib/toast";
 import { Lock } from "./Lock";
 
@@ -47,6 +48,7 @@ export function Settings() {
   const [flow, setFlow] = useState<null | "set" | "remove">(null);
   const [wipeArmed, setWipeArmed] = useState(false);
   const config = useAiConfig();
+  const auto = !getTheme(state.settings.themeId);
   const [keyDraft, setKeyDraft] = useState("");
   const [modelDraft, setModelDraft] = useState(config.model);
   const [reveal, setReveal] = useState(false);
@@ -137,29 +139,73 @@ export function Settings() {
           Appearance
         </h2>
         <p className="muted" style={{ marginBottom: 14, fontSize: "0.9rem" }}>
-          The accent colour follows the moods you've logged over the last two weeks.
+          Pick a colour theme, or choose Auto and let the colours follow the
+          moods you've logged over the last two weeks.
         </p>
         <div className="setting">
           <div>
-            <p style={{ margin: 0, fontWeight: 600 }}>Theme</p>
+            <p style={{ margin: 0, fontWeight: 600 }}>Mode</p>
             <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--ink-soft)" }}>
-              {state.settings.theme === "dark" ? "Dark" : "Light"}
+              {auto ? "Used by Auto" : "Set by the theme you picked"}
             </p>
           </div>
-          <div className="seg" role="group" aria-label="Theme">
+          <div className="seg" role="group" aria-label="Mode">
             {(["light", "dark"] as const).map((mode) => (
               <button
                 key={mode}
-                className={state.settings.theme === mode ? "on" : ""}
-                onClick={() => actions.setSettings({ theme: mode })}
-                aria-pressed={state.settings.theme === mode}
+                className={auto && state.settings.theme === mode ? "on" : ""}
+                onClick={() => actions.setSettings({ themeId: "auto", theme: mode })}
+                aria-pressed={auto && state.settings.theme === mode}
               >
                 {mode === "light" ? "Light" : "Dark"}
               </button>
             ))}
           </div>
         </div>
-        <div className="setting">
+
+        <p className="tiny" style={{ margin: "16px 0 10px" }}>
+          Themes{!auto && getTheme(state.settings.themeId) ? `: ${getTheme(state.settings.themeId)?.name}` : ""}
+        </p>
+        <div className="themegrid" role="group" aria-label="Colour theme">
+          <button
+            className={`theme-tile ${auto ? "on" : ""}`}
+            onClick={() => actions.setThemeId("auto")}
+            aria-pressed={auto}
+          >
+            <span
+              className="theme-swatch"
+              style={{
+                background:
+                  "conic-gradient(from 200deg, #e8b878, #eba383, #a9cda3, #9fc2c0, #d9a0a6, #e8b878)",
+              }}
+            />
+            <span className="theme-name">Auto</span>
+            {auto && <Icon name="check" className="theme-check" />}
+          </button>
+          {THEMES.map((t) => {
+            const v = themeVars(t);
+            const on = state.settings.themeId === t.id;
+            return (
+              <button
+                key={t.id}
+                className={`theme-tile ${on ? "on" : ""}`}
+                onClick={() => actions.setThemeId(t.id)}
+                aria-pressed={on}
+              >
+                <span className="theme-swatch" style={{ background: t.bg }}>
+                  <span className="sw-card" style={{ background: v["--paper"] }} />
+                  <span className="sw-dot" style={{ background: t.accent, left: 12 }} />
+                  <span className="sw-dot" style={{ background: t.accent2, left: 32 }} />
+                  <span className="sw-dot" style={{ background: t.glow, left: 52 }} />
+                </span>
+                <span className="theme-name">{t.name}</span>
+                {on && <Icon name="check" className="theme-check" />}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="setting" style={{ marginTop: 14 }}>
           <div>
             <p style={{ margin: 0, fontWeight: 600 }}>Reduce motion</p>
             <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--ink-soft)" }}>
