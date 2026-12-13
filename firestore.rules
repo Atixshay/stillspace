@@ -1,0 +1,208 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads/writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidMoodId(moodId) {
+      return moodId in ['grounded', 'drifting', 'overwhelmed', 'happy', 'burntout', 'hopeful'];
+    }
+
+    function isValidPersona(persona) {
+      return persona in ['mentor', 'friend', 'sister'];
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.preferredName is string && data.preferredName.size() >= 1 && data.preferredName.size() <= 60 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 36500 &&
+             data.circleWaitlist is bool &&
+             isValidPersona(data.defaultPersona);
+    }
+
+    function isValidDateKey(key) {
+      return key is string && key.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidTagItem(tags, idx) {
+      return tags.size() <= idx || (tags[idx] is string && tags[idx].size() >= 1 && tags[idx].size() <= 40);
+    }
+
+    function isValidMoodLog(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             isValidMoodId(data.moodId) &&
+             data.contextTags is list && data.contextTags.size() <= 6 &&
+             isValidTagItem(data.contextTags, 0) &&
+             isValidTagItem(data.contextTags, 1) &&
+             isValidTagItem(data.contextTags, 2) &&
+             isValidTagItem(data.contextTags, 3) &&
+             isValidTagItem(data.contextTags, 4) &&
+             isValidTagItem(data.contextTags, 5) &&
+             isValidDateKey(data.dateKey) &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 500));
+    }
+
+    function isValidJournalEntry(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             (!('promptText' in data) || (data.promptText is string && data.promptText.size() <= 300)) &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 10000 &&
+             data.wordCount is int && data.wordCount >= 0 && data.wordCount <= 50000 &&
+             data.fontStyle in ['serif', 'soft'] &&
+             data.soundscape in ['lofi', 'asmr', 'fire'];
+    }
+
+    function isValidSavedAffirmation(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             isValidMoodId(data.moodId) &&
+             data.quote is string && data.quote.size() >= 1 && data.quote.size() <= 500;
+    }
+
+    function isValidChikaraMessage(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             isValidPersona(data.personaId) &&
+             data.sender in ['user', 'model'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 8000;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'preferredName', 'streakDays', 'circleWaitlist', 'defaultPersona', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'preferredName', 'email', 'streakDays', 'circleWaitlist', 'defaultPersona', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['preferredName', 'email', 'streakDays', 'circleWaitlist', 'defaultPersona', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /mood_logs/{logId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(logId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'moodId', 'contextTags', 'dateKey', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'moodId', 'contextTags', 'dateKey', 'note', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         isValidMoodLog(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         isValidMoodLog(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['moodId', 'contextTags', 'dateKey', 'note', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+
+      match /journal_entries/{entryId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(entryId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'title', 'content', 'wordCount', 'fontStyle', 'soundscape', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'promptText', 'content', 'wordCount', 'fontStyle', 'soundscape', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         isValidJournalEntry(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         isValidJournalEntry(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'promptText', 'content', 'wordCount', 'fontStyle', 'soundscape', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+
+      match /saved_affirmations/{affirmationId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(affirmationId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(affirmationId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'moodId', 'quote', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'moodId', 'quote', 'createdAt']) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         isValidSavedAffirmation(incoming());
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(affirmationId);
+      }
+
+      match /chikara_messages/{messageId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(messageId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(messageId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'personaId', 'sender', 'text', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'personaId', 'sender', 'text', 'createdAt']) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         isValidChikaraMessage(incoming());
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+    }
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private Stillspace profile, streak, default Chikara persona, and Circle waitlist opt-in.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID matching document ID."
+        },
+        "preferredName": {
+          "type": "string",
+          "description": "Name or nickname Chikara uses to greet the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address from Google Sign-In."
+        },
+        "streakDays": {
+          "type": "integer",
+          "description": "Consecutive mood or journal check-in streak in days."
+        },
+        "circleWaitlist": {
+          "type": "boolean",
+          "description": "Whether the user opted into Stillspace Circle launch notifications."
+        },
+        "defaultPersona": {
+          "type": "string",
+          "enum": ["mentor", "friend", "sister"],
+          "description": "Preferred Chikara AI persona."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "preferredName",
+        "streakDays",
+        "circleWaitlist",
+        "defaultPersona",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MoodLog": {
+      "title": "MoodLog",
+      "description": "Daily mood check-in record with optional coloring context tags.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "moodId": {
+          "type": "string",
+          "enum": ["grounded", "drifting", "overwhelmed", "happy", "burntout", "hopeful"],
+          "description": "Selected emotional state identifier."
+        },
+        "contextTags": {
+          "type": "array",
+          "description": "Bounded list of selected context tags (up to 6)."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "ISO date key YYYY-MM-DD."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional brief reflection note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "moodId",
+        "contextTags",
+        "dateKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Private Journal Corner entry with prompt, typography preference, and soundscape.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short entry title."
+        },
+        "promptText": {
+          "type": "string",
+          "description": "Reflective prompt shown while writing."
+        },
+        "content": {
+          "type": "string",
+          "description": "Journal body text."
+        },
+        "wordCount": {
+          "type": "integer",
+          "description": "Computed word count."
+        },
+        "fontStyle": {
+          "type": "string",
+          "enum": ["serif", "soft"],
+          "description": "Selected journal typography."
+        },
+        "soundscape": {
+          "type": "string",
+          "enum": ["lofi", "asmr", "fire"],
+          "description": "Ambient soundscape active when written."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "content",
+        "wordCount",
+        "fontStyle",
+        "soundscape",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedAffirmation": {
+      "title": "SavedAffirmation",
+      "description": "User-favorited affirmation quote matched to a mood.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "moodId": {
+          "type": "string",
+          "enum": ["grounded", "drifting", "overwhelmed", "happy", "burntout", "hopeful"],
+          "description": "Mood associated with the affirmation."
+        },
+        "quote": {
+          "type": "string",
+          "description": "Affirmation text."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "moodId",
+        "quote",
+        "createdAt"
+      ]
+    },
+    "ChikaraMessage": {
+      "title": "ChikaraMessage",
+      "description": "Persisted chat turn with Chikara AI per persona.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "personaId": {
+          "type": "string",
+          "enum": ["mentor", "friend", "sister"],
+          "description": "Chikara persona identifier."
+        },
+        "sender": {
+          "type": "string",
+          "enum": ["user", "model"],
+          "description": "Message author role."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message body."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "personaId",
+        "sender",
+        "text",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and wellness preferences."
+    },
+    "/users/{userId}/mood_logs/{logId}": {
+      "schema": { "$ref": "#/entities/MoodLog" },
+      "description": "Private daily mood check-in history."
+    },
+    "/users/{userId}/journal_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "Private Journal Corner entries."
+    },
+    "/users/{userId}/saved_affirmations/{affirmationId}": {
+      "schema": { "$ref": "#/entities/SavedAffirmation" },
+      "description": "Saved everyday affirmations."
+    },
+    "/users/{userId}/chikara_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChikaraMessage" },
+      "description": "Private Chikara AI chat messages."
+    }
+  }
+}

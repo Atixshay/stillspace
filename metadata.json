@@ -1,0 +1,6 @@
+{
+  "name": "Stillspace",
+  "description": "A calm, private emotional wellness sanctuary featuring daily mood tracking, lo-fi journaling, guided 4-7-8 breathing, and Chikara AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
