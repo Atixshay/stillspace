@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Stillspace</string>
+    <string name="cd_stillspace_logo">Stillspace leaf emblem</string>
+    <string name="cd_privacy_lock">Personal privacy lock</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_sanctuary_banner">Sunlit cozy window nook with sage plants and warm tea</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_send_message">Send message to Chikara</string>
+    <string name="cd_toggle_audio">Toggle ambient soundscape</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_delete_entry">Delete journal entry</string>
+</resources>
