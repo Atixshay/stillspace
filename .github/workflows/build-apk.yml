@@ -24,13 +24,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-apk:
     name: Build Stillspace APK (${{ inputs.build_type || 'debug' }})
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -44,6 +45,18 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -n "${ANDROID_HOME:-}" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
+
+      - name: Ensure secrets defaults file exists
+        run: |
+          if [ ! -f .env ] && [ ! -f .env.example ]; then
+            touch .env.example
+          fi
 
       - name: Prepare debug keystore
         run: |
@@ -64,12 +77,13 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
-      - name: Run unit tests
-        run: ./gradlew :app:testDebugUnitTest --tests com.example.ExampleUnitTest
-
-      - name: Build Debug APK
+      - name: Test and build Debug APK
         if: ${{ (inputs.build_type || 'debug') == 'debug' }}
-        run: ./gradlew :app:assembleDebug
+        run: >
+          ./gradlew --no-daemon
+          -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8"
+          :app:testDebugUnitTest --tests com.example.ExampleUnitTest
+          :app:assembleDebug
 
       - name: Prepare release keystore
         if: ${{ inputs.build_type == 'release' }}
@@ -84,13 +98,17 @@ jobs:
           fi
           printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > my-upload-key.jks
 
-      - name: Build Release APK
+      - name: Test and build Release APK
         if: ${{ inputs.build_type == 'release' }}
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew :app:assembleRelease
+        run: >
+          ./gradlew --no-daemon
+          -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8"
+          :app:testDebugUnitTest --tests com.example.ExampleUnitTest
+          :app:assembleRelease
 
       - name: Upload Debug APK artifact
         if: ${{ (inputs.build_type || 'debug') == 'debug' }}
