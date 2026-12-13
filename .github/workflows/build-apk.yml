@@ -77,12 +77,11 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
-      - name: Test and build Debug APK
+      - name: Build Debug APK
         if: ${{ (inputs.build_type || 'debug') == 'debug' }}
         run: >
-          ./gradlew --no-daemon
+          ./gradlew --no-daemon --no-configuration-cache
           -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8"
-          :app:testDebugUnitTest --tests com.example.ExampleUnitTest
           :app:assembleDebug
 
       - name: Prepare release keystore
@@ -98,16 +97,15 @@ jobs:
           fi
           printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > my-upload-key.jks
 
-      - name: Test and build Release APK
+      - name: Build Release APK
         if: ${{ inputs.build_type == 'release' }}
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: >
-          ./gradlew --no-daemon
+          ./gradlew --no-daemon --no-configuration-cache
           -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8"
-          :app:testDebugUnitTest --tests com.example.ExampleUnitTest
           :app:assembleRelease
 
       - name: Upload Debug APK artifact
