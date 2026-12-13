@@ -6,743 +6,23 @@
   <title>Stillspace — Quiet Emotional Wellness for Android</title>
   <meta name="description" content="Download Stillspace for Android: daily mood tracking, lo-fi journaling, guided 4-7-8 breathing, authored affirmations, Mood Sheet Gmail reports, and Chikara AI." />
   <meta name="theme-color" content="#215545" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600&family=Nunito:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #FAF6F0;
-      --surface-low: #F4EFE6;
-      --surface: #EDE6DA;
-      --surface-lowest: #FFFFFF;
-      --primary: #215545;
-      --on-primary: #FFFFFF;
-      --primary-container: #3B6E5C;
-      --mint: #B7EED7;
-      --secondary: #9A442D;
-      --secondary-container: #FFDAD0;
-      --on-secondary-container: #5D1805;
-      --ink: #1C1B18;
-      --ink-muted: #444843;
-      --outline: #C4C8BF;
-      --glass-bg: rgba(255, 255, 255, 0.72);
-      --glass-border: rgba(255, 255, 255, 0.85);
-      --shadow-soft: 0 22px 55px -20px rgba(33, 85, 69, 0.16);
-      --shadow-card: 0 10px 30px -12px rgba(28, 27, 24, 0.08);
-      --gold: #D99B26;
-      --terracotta: #E07A5F;
-      --lavender: #8F7FB8;
-    }
-
-    html.dark {
-      --bg: #131412;
-      --surface-low: #1C1D1A;
-      --surface: #21221F;
-      --surface-lowest: #191A17;
-      --primary: #9CD2BC;
-      --on-primary: #00382A;
-      --primary-container: #3B6E5C;
-      --mint: #B7EED7;
-      --secondary: #FFB4A1;
-      --secondary-container: #7F301B;
-      --on-secondary-container: #FFDAD0;
-      --ink: #E6E2DA;
-      --ink-muted: #C4C8BF;
-      --outline: #444843;
-      --glass-bg: rgba(28, 29, 26, 0.76);
-      --glass-border: rgba(156, 210, 188, 0.22);
-      --shadow-soft: 0 24px 60px -18px rgba(0, 0, 0, 0.55);
-      --shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg);
-      color: var(--ink);
-      line-height: 1.6;
-      overflow-x: hidden;
-      transition: background-color 0.25s ease, color 0.25s ease;
-      background-image:
-        radial-gradient(circle at 12% 8%, rgba(33, 85, 69, 0.08) 0%, transparent 42%),
-        radial-gradient(circle at 88% 18%, rgba(154, 68, 45, 0.07) 0%, transparent 38%),
-        radial-gradient(circle at 50% 85%, rgba(143, 127, 184, 0.06) 0%, transparent 45%);
-    }
-
-    h1, h2, h3, .serif {
-      font-family: 'Playfair Display', Georgia, serif;
-      letter-spacing: -0.02em;
-    }
-
-    .mono {
-      font-family: 'Fira Code', monospace;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    /* Floating Liquid-Glass Nav */
-    .nav-wrap {
-      position: sticky;
-      top: 14px;
-      z-index: 50;
-      padding: 0 16px;
-      margin-top: 14px;
-    }
-
-    .navbar {
-      max-width: 1100px;
-      margin: 0 auto;
-      background: var(--glass-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--glass-border);
-      border-radius: 999px;
-      padding: 10px 14px 10px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-family: 'Playfair Display', serif;
-      font-weight: 700;
-      font-size: 1.25rem;
-      color: var(--ink);
-    }
-
-    .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: var(--on-primary);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: var(--ink-muted);
-    }
-
-    .nav-links a:hover {
-      color: var(--primary);
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .icon-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: 1px solid var(--outline);
-      background: var(--surface-low);
-      color: var(--ink);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: transform 0.15s ease, background-color 0.2s ease;
-    }
-
-    .icon-btn:hover {
-      transform: translateY(-1px);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      padding: 12px 22px;
-      cursor: pointer;
-      border: none;
-      transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-      white-space: nowrap;
-    }
-
-    .btn:hover {
-      transform: translateY(-1px);
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: var(--on-primary);
-      box-shadow: 0 12px 24px -10px rgba(33, 85, 69, 0.45);
-    }
-
-    .btn-secondary {
-      background: var(--surface-low);
-      color: var(--ink);
-      border: 1px solid var(--outline);
-    }
-
-    .btn-sm {
-      padding: 9px 16px;
-      font-size: 0.88rem;
-    }
-
-    /* Hero */
-    .hero {
-      padding: 56px 0 64px;
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.12fr 0.88fr;
-      gap: 48px;
-      align-items: center;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--secondary-container);
-      color: var(--on-secondary-container);
-      font-size: 0.76rem;
-      font-weight: 600;
-      margin-bottom: 20px;
-    }
-
-    .hero h1 {
-      font-size: clamp(2.35rem, 4.7vw, 3.65rem);
-      line-height: 1.08;
-      margin-bottom: 20px;
-      color: var(--ink);
-    }
-
-    .hero h1 em {
-      font-style: italic;
-      color: var(--primary);
-    }
-
-    .hero-copy {
-      font-size: 1.08rem;
-      color: var(--ink-muted);
-      max-width: 540px;
-      margin-bottom: 28px;
-    }
-
-    .hero-cta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-
-    .release-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.82rem;
-      color: var(--ink-muted);
-      background: var(--surface-low);
-      border: 1px solid var(--outline);
-      border-radius: 14px;
-      padding: 10px 14px;
-      margin-bottom: 22px;
-    }
-
-    .dot-live {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #2E8B57;
-      box-shadow: 0 0 0 4px rgba(46, 139, 87, 0.18);
-      flex-shrink: 0;
-    }
-
-    .trust-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px 18px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--ink-muted);
-    }
-
-    .trust-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* Interactive Phone Mockup */
-    .phone-stage {
-      display: flex;
-      justify-content: center;
-      position: relative;
-    }
-
-    .phone-aura {
-      position: absolute;
-      width: 320px;
-      height: 320px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(33, 85, 69, 0.22), transparent 70%);
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      filter: blur(22px);
-      pointer-events: none;
-    }
-
-    .phone-frame {
-      position: relative;
-      width: 316px;
-      background: var(--bg);
-      border: 8px solid #1C1B18;
-      border-radius: 40px;
-      padding: 16px 14px 14px;
-      box-shadow: var(--shadow-soft);
-      overflow: hidden;
-    }
-
-    html.dark .phone-frame {
-      border-color: #2B2D29;
-    }
-
-    .phone-notch {
-      width: 84px;
-      height: 18px;
-      background: #1C1B18;
-      border-radius: 999px;
-      margin: 0 auto 12px;
-    }
-
-    html.dark .phone-notch {
-      background: #2B2D29;
-    }
-
-    .phone-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .phone-brand {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-family: 'Playfair Display', serif;
-      font-weight: 700;
-      font-size: 0.98rem;
-    }
-
-    .phone-brand-dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: var(--on-primary);
-      display: grid;
-      place-items: center;
-      font-size: 0.72rem;
-    }
-
-    .streak-chip {
-      background: var(--secondary-container);
-      color: var(--on-secondary-container);
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 600;
-    }
-
-    .phone-screen {
-      min-height: 365px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .mini-card {
-      background: var(--surface-lowest);
-      border: 1px solid var(--outline);
-      border-radius: 18px;
-      padding: 12px;
-    }
-
-    .mini-card-soft {
-      background: var(--surface-low);
-      border: 1px solid var(--outline);
-      border-radius: 16px;
-      padding: 11px 12px;
-    }
-
-    .mood-grid-mini {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px;
-      margin-top: 8px;
-    }
-
-    .mood-chip-mini {
-      padding: 8px 9px;
-      border-radius: 12px;
-      border: 1px solid var(--outline);
-      background: var(--surface-low);
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: left;
-      color: var(--ink);
-      transition: all 0.15s ease;
-    }
-
-    .mood-chip-mini.active {
-      background: var(--primary);
-      color: var(--on-primary);
-      border-color: var(--primary);
-    }
-
-    .phone-quote {
-      font-family: 'Playfair Display', serif;
-      font-size: 0.96rem;
-      line-height: 1.38;
-      margin-top: 4px;
-    }
-
-    .phone-author {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--secondary);
-      margin-top: 6px;
-    }
-
-    .chat-bubble {
-      border-radius: 14px;
-      padding: 9px 11px;
-      font-size: 0.76rem;
-      line-height: 1.42;
-    }
-
-    .chat-user {
-      background: var(--primary);
-      color: var(--on-primary);
-      align-self: flex-end;
-      max-width: 82%;
-    }
-
-    .chat-ai {
-      background: var(--surface-low);
-      border: 1px solid var(--outline);
-      color: var(--ink);
-      align-self: flex-start;
-      max-width: 90%;
-    }
-
-    .phone-nav-pill {
-      margin-top: 12px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--glass-border);
-      border-radius: 999px;
-      padding: 4px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 3px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .phone-tab {
-      border: none;
-      background: transparent;
-      color: var(--ink-muted);
-      font-family: 'Nunito', sans-serif;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 7px 4px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-
-    .phone-tab.active {
-      background: var(--primary);
-      color: var(--on-primary);
-    }
-
-    /* Sections */
-    .section {
-      padding: 64px 0;
-    }
-
-    .section-head {
-      max-width: 660px;
-      margin-bottom: 34px;
-    }
-
-    .section-kicker {
-      font-size: 0.78rem;
-      color: var(--secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .section-head h2 {
-      font-size: clamp(1.8rem, 3.2vw, 2.5rem);
-      line-height: 1.16;
-      margin-bottom: 10px;
-    }
-
-    .section-head p {
-      color: var(--ink-muted);
-      font-size: 1.02rem;
-    }
-
-    /* Bento Features */
-    .bento-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-
-    .card {
-      background: var(--surface-lowest);
-      border: 1px solid var(--outline);
-      border-radius: 24px;
-      padding: 24px;
-      box-shadow: var(--shadow-card);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .card-badge {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
-      background: var(--surface-low);
-      color: var(--primary);
-      display: grid;
-      place-items: center;
-      margin-bottom: 4px;
-      border: 1px solid var(--outline);
-    }
-
-    .card h3 {
-      font-size: 1.24rem;
-      line-height: 1.25;
-    }
-
-    .card p {
-      font-size: 0.94rem;
-      color: var(--ink-muted);
-    }
-
-    .tag-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: auto;
-      padding-top: 8px;
-    }
-
-    .mini-pill {
-      font-size: 0.74rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--surface-low);
-      border: 1px solid var(--outline);
-      color: var(--ink-muted);
-      font-weight: 700;
-    }
-
-    /* Download Box (KatMusic-style release hub) */
-    .download-panel {
-      background: var(--surface-lowest);
-      border: 1px solid var(--outline);
-      border-radius: 30px;
-      padding: 34px;
-      box-shadow: var(--shadow-soft);
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 28px;
-      align-items: center;
-    }
-
-    .apk-box {
-      background: var(--surface-low);
-      border: 1px solid var(--outline);
-      border-radius: 22px;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .apk-meta-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .meta-cell {
-      background: var(--surface-lowest);
-      border: 1px solid var(--outline);
-      border-radius: 14px;
-      padding: 10px 12px;
-    }
-
-    .meta-label {
-      font-size: 0.72rem;
-      color: var(--ink-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .meta-val {
-      font-size: 0.92rem;
-      font-weight: 700;
-      margin-top: 2px;
-      word-break: break-word;
-    }
-
-    /* Steps / Install Guide */
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-      margin-top: 24px;
-    }
-
-    .step-card {
-      background: var(--surface-low);
-      border: 1px solid var(--outline);
-      border-radius: 20px;
-      padding: 20px;
-    }
-
-    .step-num {
-      display: inline-flex;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: var(--on-primary);
-      align-items: center;
-      justify-content: center;
-      font-size: 0.82rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-
-    .step-card h4 {
-      font-size: 1.02rem;
-      margin-bottom: 6px;
-    }
-
-    .step-card p {
-      font-size: 0.9rem;
-      color: var(--ink-muted);
-    }
-
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--outline);
-      padding: 32px 0 44px;
-      margin-top: 32px;
-    }
-
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      color: var(--ink-muted);
-      font-size: 0.9rem;
-    }
-
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      font-weight: 700;
-    }
-
-    .footer-links a:hover {
-      color: var(--primary);
-    }
-
-    @media (max-width: 960px) {
-      .hero-grid,
-      .download-panel {
-        grid-template-columns: 1fr;
-      }
-      .bento-grid,
-      .steps-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-      .nav-links {
-        display: none;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .bento-grid,
-      .steps-grid,
-      .apk-meta-grid {
-        grid-template-columns: 1fr;
-      }
-      .download-panel {
-        padding: 22px;
-      }
-      .hero {
-        padding: 36px 0 44px;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
   <!-- Floating Liquid Glass Navbar -->
   <div class="nav-wrap">
     <nav class="navbar" aria-label="Primary navigation">
-      <a href="#" class="brand">
+      <a href="index.html" class="brand">
         <span class="brand-mark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
-            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
-          </svg>
+          <img class="brand-logo-img" src="assets/logo-nav.png" alt="" />
         </span>
         <span>Stillspace</span>
       </a>
@@ -751,44 +31,78 @@
         <a href="#features">Features</a>
         <a href="#download">Download</a>
         <a href="#install">Install Guide</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
         <a href="https://github.com/Atixshay/stillspace" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
 
       <div class="nav-actions">
         <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle Warm Oat or Night theme" title="Switch theme">
-          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+          <svg id="themeIconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
             <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
           </svg>
-          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg id="themeIconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
           </svg>
         </button>
-        <a class="btn btn-primary btn-sm" href="#download">Get APK</a>
+
+        <a id="navDownloadBtn"
+           class="btn btn-primary btn-sm"
+           data-apk-download="true"
+           href="https://github.com/Atixshay/stillspace/releases/download/Releases/app-debug.apk"
+           download="app-debug.apk">Get APK</a>
+
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileDrawer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+        </button>
       </div>
     </nav>
+
+    <div class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+      <a href="#features">Features</a>
+      <a href="#download">Download APK</a>
+      <a href="#install">Install Guide</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms &amp; Conditions</a>
+      <a href="https://github.com/Atixshay/stillspace" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+    </div>
   </div>
 
   <!-- Hero Section -->
   <header class="hero">
     <div class="container hero-grid">
-      <div>
+      <div class="hero-intro">
         <div class="eyebrow mono">ANDROID 7.0+ · PRIVATE WELLNESS SANCTUARY</div>
         <h1>A quiet sanctuary for your <em>mind, mood,</em> and daily reflections.</h1>
         <p class="hero-copy">
           Track how your days really feel, unwind with built-in Rainy Lo-Fi &amp; ASMR soundscapes, read author-attributed affirmations, receive weekly and monthly Mood Sheets in your Gmail, and talk things through with Chikara AI.
         </p>
 
-        <div class="release-pill mono" id="heroReleaseStatus">
-          <span class="dot-live"></span>
-          <span id="heroReleaseText">Latest Android Release · Tag: Releases</span>
+        <div class="hero-stats-row">
+          <div class="release-pill mono" id="heroReleaseStatus">
+            <span class="dot-live"></span>
+            <span id="heroReleaseText">Latest Android Release · Tag: Releases</span>
+          </div>
+          <div class="release-pill mono" title="Total APK downloads via GitHub Releases API">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" x2="12" y1="15" y2="3"/>
+            </svg>
+            <span id="heroDownloadCount">Loading downloads...</span>
+          </div>
         </div>
 
         <div class="hero-cta">
           <a id="heroDownloadBtn"
              class="btn btn-primary"
-             href="https://github.com/Atixshay/stillspace/releases/tag/Releases"
-             target="_blank"
-             rel="noopener noreferrer">
+             data-apk-download="true"
+             href="https://github.com/Atixshay/stillspace/releases/download/Releases/app-debug.apk"
+             download="app-debug.apk">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
               <polyline points="7 10 12 15 17 10"/>
@@ -796,8 +110,8 @@
             </svg>
             <span id="heroDownloadLabel">Download Android APK</span>
           </a>
-          <a class="btn btn-secondary" href="https://github.com/Atixshay/stillspace/releases/tag/Releases" target="_blank" rel="noopener noreferrer">
-            View Release Notes
+          <a class="btn btn-secondary" href="#download">
+            APK Details &amp; Install Guide
           </a>
         </div>
 
@@ -815,105 +129,291 @@
             Direct Gmail Mood Sheets
           </span>
         </div>
+
+        <figure class="hero-sanctuary-card">
+          <img class="hero-sanctuary-img"
+               src="assets/hero-sanctuary.jpg"
+               alt="Warm sunlit window nook with fern, sage, ivy, steaming tea, and a quiet journal" />
+          <figcaption class="hero-sanctuary-caption">
+            <span class="hero-sanctuary-pill">Sunlit window nook · Warm Oat &amp; Night</span>
+          </figcaption>
+        </figure>
       </div>
 
-      <!-- Interactive Stillspace Phone Preview -->
+      <!-- Real Stillspace Android App Interactive Preview -->
       <div class="phone-stage">
         <div class="phone-aura" aria-hidden="true"></div>
-        <div class="phone-frame" aria-label="Interactive Stillspace app preview">
-          <div class="phone-notch"></div>
-          <div class="phone-top">
-            <div class="phone-brand">
-              <span class="phone-brand-dot">S</span>
+        <div class="phone-frame" aria-label="Interactive Stillspace Android app preview">
+          <div class="phone-statusbar">
+            <span>9:41</span>
+            <span class="phone-camera" aria-hidden="true"></span>
+            <span>5G · 92%</span>
+          </div>
+
+          <!-- Real StillspaceTopBar -->
+          <div class="app-topbar">
+            <div class="app-brand">
+              <span class="app-logo-dot" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                </svg>
+              </span>
               <span>Stillspace</span>
             </div>
-            <span class="streak-chip mono">14d streak</span>
+            <div class="app-top-actions">
+              <button class="app-streak-chip mono" id="appStreakBtn" type="button" title="View weekly &amp; monthly mood preview">🔥 14d</button>
+              <span class="app-circle-btn" title="Privacy Lock">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+              </span>
+              <span class="app-circle-btn" title="Settings">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>
+              </span>
+            </div>
           </div>
 
-          <!-- Screen 0: Home -->
-          <div class="phone-screen" data-screen="home">
-            <div class="mini-card-soft">
-              <div style="font-size:0.74rem; color:var(--ink-muted); font-weight:700;">HOW ARE YOU ARRIVING TODAY?</div>
-              <div class="mood-grid-mini">
-                <button class="mood-chip-mini active" data-mood="grounded" type="button">Grounded</button>
-                <button class="mood-chip-mini" data-mood="drifting" type="button">Drifting</button>
-                <button class="mood-chip-mini" data-mood="overwhelmed" type="button">Overwhelmed</button>
-                <button class="mood-chip-mini" data-mood="happy" type="button">Softly happy</button>
+          <div class="app-viewport">
+            <!-- Screen 0: Real HomeScreen -->
+            <div class="phone-screen" data-screen="home">
+              <div class="app-hero-copy">
+                <div class="app-greeting-kicker">GOOD EVENING</div>
+                <div class="app-hero-title">Breathe out the whirlwind, Maya</div>
+                <div class="app-hero-sub">You are safe to slow down here. Check in with how your mind actually feels right now.</div>
+              </div>
+
+              <!-- Real Sanctuary Banner + Rain on sage leaves Lo-Fi -->
+              <div class="app-banner-card">
+                <img class="app-banner-img"
+                     src="assets/hero-sanctuary.jpg"
+                     alt="Sunlit cozy window nook with sage plants and warm tea" />
+                <div class="app-banner-bar">
+                  <div style="display:flex; align-items:center; gap:5px; font-size:0.68rem; font-weight:700; min-width:0;">
+                    <span style="color:var(--primary);">♪</span>
+                    <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Rain on sage leaves · Lo-fi</span>
+                  </div>
+                  <button class="app-listen-pill" id="appListenToggle" type="button">▶ Listen</button>
+                </div>
+              </div>
+
+              <!-- Mood check-in + Daily / Weekly / Monthly switcher -->
+              <div class="app-section-row">
+                <span style="font-size:0.88rem; font-weight:800;">Mood check-in</span>
+                <div class="app-seg-control">
+                  <button class="app-seg-btn active" data-home-subtab="daily" type="button">Daily</button>
+                  <button class="app-seg-btn" data-home-subtab="weekly" type="button">Weekly</button>
+                  <button class="app-seg-btn" data-home-subtab="monthly" type="button">Monthly</button>
+                </div>
+              </div>
+
+              <!-- Subtab: Daily (exact 2x2 HomeMoodCard grid) -->
+              <div id="homeSubDaily">
+                <div class="app-mood-grid">
+                  <button class="app-mood-card active" data-mood="grounded" type="button">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4-4 6-7.5 6-11a6 6 0 1 0-12 0c0 3.5 2 7 6 11Z"/><circle cx="12" cy="11" r="2"/></svg>
+                      <span class="m-sub m-sel-tag">Selected</span>
+                    </div>
+                    <div class="m-title">Grounded</div>
+                    <div class="m-sub">Calm &amp; steady</div>
+                  </button>
+                  <button class="app-mood-card" data-mood="drifting" type="button">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+                      <span class="m-sub m-sel-tag" style="display:none;">Selected</span>
+                    </div>
+                    <div class="m-title">Drifting</div>
+                    <div class="m-sub">Foggy &amp; low battery</div>
+                  </button>
+                  <button class="app-mood-card" data-mood="overwhelmed" type="button">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>
+                      <span class="m-sub m-sel-tag" style="display:none;">Selected</span>
+                    </div>
+                    <div class="m-title">Overwhelmed</div>
+                    <div class="m-sub">Too much at once</div>
+                  </button>
+                  <button class="app-mood-card" data-mood="happy" type="button">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                      <span class="m-sub m-sel-tag" style="display:none;">Selected</span>
+                    </div>
+                    <div class="m-title">Softly happy</div>
+                    <div class="m-sub">Light &amp; grateful</div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Subtab: Weekly rhythm -->
+              <div id="homeSubWeekly" class="mini-card" style="display:none;">
+                <div class="app-section-row" style="margin-bottom:8px;">
+                  <span style="font-size:0.8rem; font-weight:800;">This week's rhythm</span>
+                  <span class="mono" style="font-size:0.68rem; color:var(--primary);">6/7 days</span>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center;">
+                  <div><div style="width:26px;height:26px;border-radius:50%;margin:0 auto;background:var(--surface-low);display:grid;place-items:center;font-size:0.66rem;">✿</div><div style="font-size:0.56rem;margin-top:2px;">M</div></div>
+                  <div><div style="width:26px;height:26px;border-radius:50%;margin:0 auto;background:var(--secondary-container);color:var(--on-secondary-container);display:grid;place-items:center;font-size:0.66rem;">☀</div><div style="font-size:0.56rem;margin-top:2px;">T</div></div>
+                  <div><div style="width:26px;height:26px;border-radius:50%;margin:0 auto;background:var(--surface-low);display:grid;place-items:center;font-size:0.66rem;">☁</div><div style="font-size:0.56rem;margin-top:2px;">W</div></div>
+                  <div><div style="width:26px;height:26px;border-radius:50%;margin:0 auto;background:var(--surface-low);display:grid;place-items:center;font-size:0.66rem;">✿</div><div style="font-size:0.56rem;margin-top:2px;">T</div></div>
+                  <div><div style="width:26px;height:26px;border-radius:50%;margin:0 auto;background:var(--secondary-container);color:var(--on-secondary-container);display:grid;place-items:center;font-size:0.66rem;">≈</div><div style="font-size:0.56rem;margin-top:2px;">F</div></div>
+                  <div><div style="width:26px;height:26px;border-radius:50%;margin:0 auto;background:var(--surface-low);display:grid;place-items:center;font-size:0.66rem;">✿</div><div style="font-size:0.56rem;margin-top:2px;">S</div></div>
+                  <div><div style="width:26px;height:26px;border-radius:50%;margin:0 auto;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-size:0.66rem;">✿</div><div style="font-size:0.56rem;font-weight:800;margin-top:2px;">S</div></div>
+                </div>
+              </div>
+
+              <!-- Subtab: Monthly report summary -->
+              <div id="homeSubMonthly" class="mini-card" style="display:none;">
+                <div class="app-section-row">
+                  <span style="font-size:0.8rem; font-weight:800;">How December has gone</span>
+                  <span class="mono" style="font-size:0.68rem; color:var(--primary);">78% steady</span>
+                </div>
+                <p style="font-size:0.7rem; color:var(--ink-muted); margin-top:5px;">
+                  You checked in 22 times with 78% grounded or hopeful days. CSV Mood Sheet ready to email via Gmail.
+                </p>
+              </div>
+
+              <!-- Real Authored Affirmation Card -->
+              <div class="mini-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:0.68rem; color:var(--secondary); font-weight:700;" id="previewMoodLabel">For your grounded mood</span>
+                  <span style="color:var(--secondary); font-size:0.78rem;">✦</span>
+                </div>
+                <div class="phone-quote" id="previewQuote">"Within you, there is a stillness and a sanctuary to which you can retreat at any time and be yourself."</div>
+                <div class="phone-author" id="previewAuthor">— Hermann Hesse</div>
               </div>
             </div>
-            <div class="mini-card">
-              <div style="font-size:0.7rem; color:var(--secondary); font-weight:800;" id="previewMoodLabel">FOR YOUR GROUNDED MOOD</div>
-              <div class="phone-quote" id="previewQuote">"Within you, there is a stillness and a sanctuary to which you can retreat at any time and be yourself."</div>
-              <div class="phone-author" id="previewAuthor">— Hermann Hesse</div>
-            </div>
-            <div class="mini-card-soft" style="display:flex; justify-content:space-between; align-items:center;">
+
+            <!-- Screen 1: Real JournalCornerScreen -->
+            <div class="phone-screen" data-screen="journal" style="display:none;">
               <div>
-                <div style="font-size:0.78rem; font-weight:800;">Midnight Matcha Lo-Fi</div>
-                <div style="font-size:0.7rem; color:var(--ink-muted);">Soft vinyl + distant rain</div>
-              </div>
-              <span class="mono" style="font-size:0.7rem; color:var(--primary); font-weight:600;">4-7-8 calm</span>
-            </div>
-          </div>
-
-          <!-- Screen 1: Journal -->
-          <div class="phone-screen" data-screen="journal" style="display:none;">
-            <div class="mini-card">
-              <div style="font-size:0.7rem; color:var(--secondary); font-weight:800;">JOURNAL CORNER</div>
-              <div class="phone-quote" style="font-size:0.9rem;">"What's sitting heavy on your mind tonight that you can set down here?"</div>
-              <div style="margin-top:10px; padding:10px; border-radius:12px; background:var(--surface-low); font-size:0.76rem; color:var(--ink-muted);">
-                Finished the big week without rushing tonight. Listening to gentle rain and logging off early.
-              </div>
-            </div>
-            <div class="mini-card-soft">
-              <div style="font-size:0.72rem; font-weight:800; color:var(--primary);">SOUNDSCAPE PLAYING</div>
-              <div style="font-size:0.78rem; margin-top:2px;">Warm Hearth Crackle · Cozy cabin embers</div>
-            </div>
-          </div>
-
-          <!-- Screen 2: Chikara AI -->
-          <div class="phone-screen" data-screen="chikara" style="display:none;">
-            <div class="mini-card-soft" style="display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-size:0.78rem; font-weight:800;">Chikara · The Mentor</span>
-              <span class="mono" style="font-size:0.68rem; color:var(--primary);">3 personas</span>
-            </div>
-            <div class="chat-bubble chat-user">My brain feels like it has 40 tabs open tonight.</div>
-            <div class="chat-bubble chat-ai">Let's close 39 of them together. Pick just one 10-minute task you can finish—or give yourself permission to pick it up tomorrow morning.</div>
-            <div class="mini-card-soft" style="font-size:0.72rem; color:var(--ink-muted);">
-              Switch anytime: The Mentor · The Friend · The Sister
-            </div>
-          </div>
-
-          <!-- Screen 3: Mood Sheet -->
-          <div class="phone-screen" data-screen="sheet" style="display:none;">
-            <div class="mini-card">
-              <div style="font-size:0.7rem; color:var(--primary); font-weight:800;" class="mono">STILLSPACE MOOD SHEET</div>
-              <div class="serif" style="font-size:1.05rem; font-weight:700; margin-top:2px;">Monthly Mood Report</div>
-              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px;">
-                <div class="mini-card-soft" style="padding:7px; text-align:center;">
-                  <div style="font-size:0.95rem; font-weight:800;">22</div>
-                  <div style="font-size:0.66rem; color:var(--ink-muted);">Check-ins</div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="mono" style="font-size:0.66rem; color:var(--primary);">SUN · DEC 13</span>
+                  <span style="font-size:0.66rem; color:var(--ink-muted);">🛡 Private space</span>
                 </div>
-                <div class="mini-card-soft" style="padding:7px; text-align:center;">
-                  <div style="font-size:0.95rem; font-weight:800;">78%</div>
-                  <div style="font-size:0.66rem; color:var(--ink-muted);">Steady</div>
+                <div class="serif" style="font-size:1.25rem; font-weight:600;">Journal Corner</div>
+              </div>
+
+              <div class="mini-card-soft">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <button class="app-logo-dot" id="journalAudioBtn" type="button" style="border:none; cursor:pointer; width:32px; height:32px;">▶</button>
+                    <div>
+                      <div style="font-size:0.76rem; font-weight:800;" id="journalTrackTitle">Midnight Matcha Lo-Fi</div>
+                      <div style="font-size:0.64rem; color:var(--ink-muted);" id="journalTrackSub">Soft vinyl + distant rain</div>
+                    </div>
+                  </div>
+                  <span class="mini-pill" id="journalAudioState" style="font-size:0.62rem; padding:3px 8px;">Paused</span>
                 </div>
-                <div class="mini-card-soft" style="padding:7px; text-align:center;">
-                  <div style="font-size:0.86rem; font-weight:800;">Grounded</div>
-                  <div style="font-size:0.66rem; color:var(--ink-muted);">Top mood</div>
+                <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                  <button class="app-seg-btn active" data-track="lofi" type="button">Rainy Lo-Fi</button>
+                  <button class="app-seg-btn" data-track="asmr" type="button">Gentle ASMR</button>
+                  <button class="app-seg-btn" data-track="fire" type="button">Warm Hearth</button>
                 </div>
               </div>
-              <div style="margin-top:10px; padding:8px 10px; border-radius:10px; background:var(--primary); color:var(--on-primary); font-size:0.74rem; font-weight:700; text-align:center;">
-                Send CSV Mood Sheet to Gmail
+
+              <div class="mini-card">
+                <div style="font-size:0.66rem; color:var(--secondary); font-weight:700;">GENTLE PROMPT</div>
+                <div class="phone-quote" style="font-size:0.86rem;">"What's sitting heavy on your mind tonight that you can set down here?"</div>
+                <div style="margin-top:8px; padding:10px; border-radius:12px; background:var(--surface-low); border:1px solid var(--outline); font-size:0.72rem; color:var(--ink-muted); min-height:74px;">
+                  I finished everything that actually mattered today. Letting go of the rest and listening to rain before sleep.
+                </div>
+                <div style="margin-top:9px; padding:8px; border-radius:12px; background:var(--primary); color:var(--on-primary); font-size:0.72rem; font-weight:700; text-align:center;">
+                  Save reflection
+                </div>
               </div>
+            </div>
+
+            <!-- Screen 2: Real ChikaraAiScreen -->
+            <div class="phone-screen" data-screen="chikara" style="display:none;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:0.66rem; color:var(--primary); font-weight:700;">力 · Inner strength to keep going</span>
+                  <span style="font-size:0.66rem; color:var(--ink-muted);">🔒 Private space</span>
+                </div>
+                <div class="serif" style="font-size:1.25rem; font-weight:600;">Talk with Chikara</div>
+              </div>
+
+              <div class="persona-grid">
+                <button class="persona-btn active" data-persona="mentor" type="button">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/></svg>
+                  <span style="font-size:0.68rem; font-weight:800;">The Mentor</span>
+                  <span style="font-size:0.58rem; opacity:0.82;">Practical</span>
+                </button>
+                <button class="persona-btn" data-persona="friend" type="button">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>
+                  <span style="font-size:0.68rem; font-weight:800;">The Friend</span>
+                  <span style="font-size:0.58rem; opacity:0.82;">Light &amp; real</span>
+                </button>
+                <button class="persona-btn" data-persona="sister" type="button">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                  <span style="font-size:0.68rem; font-weight:800;">The Sister</span>
+                  <span style="font-size:0.58rem; opacity:0.82;">Affectionate</span>
+                </button>
+              </div>
+
+              <div class="mini-card-soft" style="padding:8px 10px;">
+                <div style="font-size:0.68rem; font-weight:800;" id="personaRoleTitle">The Mentor · Grounded &amp; Direct</div>
+                <div style="font-size:0.64rem; color:var(--ink-muted);" id="personaRoleDesc">No sugarcoating—let's untangle this step by step.</div>
+              </div>
+
+              <div class="chat-bubble chat-ai" id="personaOpener">
+                Hey Maya. Skip the spiral for a second—what is the single heaviest thing on your plate right now, and what part of it can you actually control tonight?
+              </div>
+              <div class="chat-bubble chat-user">My brain feels like it has 40 tabs open tonight.</div>
+              <div class="chat-bubble chat-ai" id="personaReply">
+                Pick one 10-minute step you can finish right now, write down the rest for tomorrow morning, and close the mental tabs.
+              </div>
+
+              <div style="margin-top:2px; padding:8px 12px; border-radius:999px; background:var(--surface-low); border:1px solid var(--outline); font-size:0.7rem; color:var(--ink-muted); display:flex; justify-content:space-between; align-items:center;">
+                <span>Say what's on your mind...</span>
+                <span style="width:22px;height:22px;border-radius:50%;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-size:0.68rem;">↑</span>
+              </div>
+            </div>
+
+            <!-- Screen 3: Real CircleScreen -->
+            <div class="phone-screen" data-screen="circle" style="display:none; text-align:center; align-items:center; padding-top:8px;">
+              <div style="width:48px;height:48px;border-radius:50%;background:var(--secondary-container);color:var(--on-secondary-container);display:grid;place-items:center;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <span class="mini-pill" style="font-size:0.66rem; color:var(--primary);">Under development</span>
+              <div class="serif" style="font-size:1.22rem; font-weight:600; line-height:1.2;">Stillspace Circle is growing</div>
+              <p style="font-size:0.72rem; color:var(--ink-muted); line-height:1.4;">
+                We're carefully building a gentle, moderated space where people navigating similar struggles can encourage each other without noise or judgment.
+              </p>
+              <div class="mini-card" style="width:100%; text-align:left;">
+                <div style="font-size:0.66rem; color:var(--ink-muted); font-weight:700; margin-bottom:6px;">What's coming soon</div>
+                <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                  <span class="mini-pill" style="font-size:0.62rem;">Anonymous support rooms</span>
+                  <span class="mini-pill" style="font-size:0.62rem;">Gentle check-ins</span>
+                  <span class="mini-pill" style="font-size:0.62rem;">Kindness-first moderation</span>
+                </div>
+              </div>
+              <button id="circleNotifyBtn" type="button" style="width:100%; border:none; border-radius:12px; padding:10px; background:var(--primary); color:var(--on-primary); font-family:'Nunito',sans-serif; font-size:0.74rem; font-weight:700; cursor:pointer;">
+                Notify me when Circle opens
+              </button>
             </div>
           </div>
 
-          <!-- Liquid Glass Bottom Nav inside phone -->
-          <div class="phone-nav-pill" role="tablist" aria-label="Preview screens">
-            <button class="phone-tab active" data-tab="home" type="button">Home</button>
-            <button class="phone-tab" data-tab="journal" type="button">Journal</button>
-            <button class="phone-tab" data-tab="chikara" type="button">Chikara</button>
-            <button class="phone-tab" data-tab="sheet" type="button">Sheets</button>
+          <!-- Real Floating Liquid Glass 4-Tab Bottom Nav -->
+          <div class="phone-nav-dock">
+            <div class="phone-nav-pill" role="tablist" aria-label="Stillspace bottom navigation preview">
+              <button class="phone-tab active" data-tab="home" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span>Home</span>
+              </button>
+              <button class="phone-tab" data-tab="journal" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                <span>Journal</span>
+              </button>
+              <button class="phone-tab" data-tab="chikara" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                <span>Chikara</span>
+              </button>
+              <button class="phone-tab" data-tab="circle" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Circle</span>
+              </button>
+            </div>
+            <div class="phone-gesture-bar" aria-hidden="true"></div>
           </div>
         </div>
       </div>
@@ -1011,34 +511,35 @@
       <div class="download-panel">
         <div>
           <div class="section-kicker mono">Official Android Release</div>
-          <h2 class="serif" style="font-size: clamp(1.85rem, 3vw, 2.4rem); margin-bottom: 12px;">Download Stillspace for Android</h2>
+          <h2 class="serif" style="font-size: clamp(1.75rem, 3vw, 2.4rem); margin-bottom: 12px;">Download Stillspace for Android</h2>
           <p style="color: var(--ink-muted); margin-bottom: 20px;">
             Get the latest Android APK directly from the official GitHub Releases page. Built cleanly for modern Android devices with Material 3 edge-to-edge support.
           </p>
-          <div style="display:flex; flex-wrap:wrap; gap:12px;">
+          <div class="download-actions">
             <a id="primaryReleaseDownload"
                class="btn btn-primary"
-               href="https://github.com/Atixshay/stillspace/releases/tag/Releases"
-               target="_blank"
-               rel="noopener noreferrer">
+               data-apk-download="true"
+               href="https://github.com/Atixshay/stillspace/releases/download/Releases/app-debug.apk"
+               download="app-debug.apk">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                 <polyline points="7 10 12 15 17 10"/>
                 <line x1="12" x2="12" y1="15" y2="3"/>
               </svg>
-              <span id="primaryApkButtonText">Download APK from GitHub Releases</span>
+              <span id="primaryApkButtonText">Download APK</span>
             </a>
             <a class="btn btn-secondary"
-               href="https://github.com/Atixshay/stillspace"
+               href="https://github.com/Atixshay/stillspace/releases/tag/Releases"
                target="_blank"
                rel="noopener noreferrer">
-              Source Code
+              Release Notes
             </a>
           </div>
+          <div id="downloadStatusNotice" class="mono" style="margin-top:12px; font-size:0.78rem; color:var(--primary); min-height:1.2em;"></div>
         </div>
 
         <div class="apk-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <span style="font-weight:800; font-size:1rem;">Android Package (APK)</span>
             <span class="mini-pill mono" id="releaseTagChip">Tag: Releases</span>
           </div>
@@ -1053,6 +554,10 @@
               <div class="meta-val mono" id="assetSize">GitHub Release</div>
             </div>
             <div class="meta-cell">
+              <div class="meta-label">Downloads</div>
+              <div class="meta-val mono" id="assetDownloads">Loading...</div>
+            </div>
+            <div class="meta-cell">
               <div class="meta-label">Compatibility</div>
               <div class="meta-val">Android 7.0 – 16</div>
             </div>
@@ -1060,9 +565,13 @@
               <div class="meta-label">Architecture</div>
               <div class="meta-val">Universal APK</div>
             </div>
+            <div class="meta-cell">
+              <div class="meta-label">Source</div>
+              <div class="meta-val">GitHub API Live</div>
+            </div>
           </div>
 
-          <div id="assetDigestRow" style="font-size:0.78rem; color:var(--ink-muted);" class="mono">
+          <div id="assetDigestRow" class="digest-row mono">
             Verified via GitHub Releases · https://github.com/Atixshay/stillspace/releases/tag/Releases
           </div>
         </div>
@@ -1076,7 +585,7 @@
           <div class="step-card">
             <span class="step-num">1</span>
             <h4>Download the APK</h4>
-            <p>Tap <strong>Download Android APK</strong> above (or pick the <code>.apk</code> file under <strong>Assets</strong> on the GitHub Release page).</p>
+            <p>Tap <strong>Download Android APK</strong> above to start downloading the latest <code>.apk</code> build directly to your device.</p>
           </div>
           <div class="step-card">
             <span class="step-num">2</span>
@@ -1095,124 +604,169 @@
 
   <footer>
     <div class="container footer-inner">
-      <div>
-        <strong class="serif" style="color:var(--ink); font-size:1.05rem;">Stillspace</strong> · A calm space for your mind.
+      <div class="footer-brand-block">
+        <div><strong class="serif" style="color:var(--ink); font-size:1.05rem;">Stillspace</strong> · A calm space for your mind.</div>
+        <div class="footer-credits">Developed by Atishay and Vedika</div>
       </div>
       <div class="footer-links">
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms &amp; Conditions</a>
         <a href="https://github.com/Atixshay/stillspace/releases/tag/Releases" target="_blank" rel="noopener noreferrer">Releases</a>
         <a href="https://github.com/Atixshay/stillspace" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="#features">Features</a>
-        <a href="#install">Install Guide</a>
       </div>
     </div>
   </footer>
 
+  <script src="site.js"></script>
   <script>
     (function () {
-      const root = document.documentElement;
-      const toggle = document.getElementById('themeToggle');
-      const sun = document.getElementById('themeIconSun');
-      const moon = document.getElementById('themeIconMoon');
-
-      function applyTheme(dark) {
-        root.classList.toggle('dark', dark);
-        sun.style.display = dark ? 'block' : 'none';
-        moon.style.display = dark ? 'none' : 'block';
-      }
-
-      const savedTheme = localStorage.getItem('stillspace_web_theme');
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      applyTheme(savedTheme ? savedTheme === 'dark' : prefersDark);
-
-      toggle.addEventListener('click', () => {
-        const nextDark = !root.classList.contains('dark');
-        applyTheme(nextDark);
-        localStorage.setItem('stillspace_web_theme', nextDark ? 'dark' : 'light');
-      });
-
-      // Interactive phone tabs
+      // Interactive phone tabs (Home, Journal, Chikara, Circle)
       const tabs = document.querySelectorAll('.phone-tab');
       const screens = document.querySelectorAll('.phone-screen');
+      function switchPhoneTab(target) {
+        tabs.forEach((t) => t.classList.toggle('active', t.getAttribute('data-tab') === target));
+        screens.forEach((s) => {
+          s.style.display = s.getAttribute('data-screen') === target ? 'flex' : 'none';
+        });
+      }
       tabs.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const target = btn.getAttribute('data-tab');
-          tabs.forEach((t) => t.classList.toggle('active', t === btn));
-          screens.forEach((s) => {
-            s.style.display = s.getAttribute('data-screen') === target ? 'flex' : 'none';
-          });
+        btn.addEventListener('click', () => switchPhoneTab(btn.getAttribute('data-tab')));
+      });
+
+      // Home sub-tabs (Daily / Weekly / Monthly) & streak shortcut
+      const subBtns = document.querySelectorAll('[data-home-subtab]');
+      function setHomeSubtab(target) {
+        subBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-home-subtab') === target));
+        document.getElementById('homeSubDaily').style.display = target === 'daily' ? 'block' : 'none';
+        document.getElementById('homeSubWeekly').style.display = target === 'weekly' ? 'block' : 'none';
+        document.getElementById('homeSubMonthly').style.display = target === 'monthly' ? 'block' : 'none';
+      }
+      subBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setHomeSubtab(btn.getAttribute('data-home-subtab')));
+      });
+      document.getElementById('appStreakBtn').addEventListener('click', () => {
+        switchPhoneTab('home');
+        setHomeSubtab('monthly');
+      });
+
+      // Home Listen toggle
+      const appListenToggle = document.getElementById('appListenToggle');
+      appListenToggle.addEventListener('click', () => {
+        const playing = appListenToggle.classList.toggle('playing');
+        appListenToggle.textContent = playing ? '❚❚ Playing' : '▶ Listen';
+      });
+
+      // Journal soundscapes
+      const tracks = {
+        lofi: { title: 'Midnight Matcha Lo-Fi', sub: 'Soft vinyl + distant rain' },
+        asmr: { title: 'Gentle ASMR Whisper', sub: 'Slow reassurance · "Take your time"' },
+        fire: { title: 'Warm Hearth Crackle', sub: 'Cozy cabin embers + night wind' }
+      };
+      const journalAudioBtn = document.getElementById('journalAudioBtn');
+      const journalAudioState = document.getElementById('journalAudioState');
+      journalAudioBtn.addEventListener('click', () => {
+        const playing = journalAudioState.textContent === 'Paused';
+        journalAudioState.textContent = playing ? 'Playing' : 'Paused';
+        journalAudioBtn.textContent = playing ? '❚❚' : '▶';
+      });
+      document.querySelectorAll('[data-track]').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const info = tracks[pill.getAttribute('data-track')];
+          if (!info) return;
+          document.querySelectorAll('[data-track]').forEach((p) => p.classList.toggle('active', p === pill));
+          document.getElementById('journalTrackTitle').textContent = info.title;
+          document.getElementById('journalTrackSub').textContent = info.sub;
         });
       });
 
-      // Interactive mood chips inside Home preview
+      // Chikara personas
+      const personas = {
+        mentor: {
+          role: 'The Mentor · Grounded & Direct',
+          desc: "No sugarcoating—let's untangle this step by step.",
+          opener: 'Hey Maya. Skip the spiral for a second—what is the single heaviest thing on your plate right now, and what part of it can you actually control tonight?',
+          reply: 'Pick one 10-minute step you can finish right now, write down the rest for tomorrow morning, and close the mental tabs.'
+        },
+        friend: {
+          role: 'The Friend · Light & Non-Judgmental',
+          desc: 'Here to make you laugh and take the pressure off.',
+          opener: "Okay Maya, why are we acting like we have to solve our entire life tonight? Tell me what happened—zero judgment, full tea.",
+          reply: 'Your brain is basically running 40 Chrome tabs on 2% battery. Close 39 of them and grab some water first.'
+        },
+        sister: {
+          role: 'The Sister · Warm & Affectionate',
+          desc: "A gentle shoulder to rest on—I've got you.",
+          opener: "Come here, Maya. You've been carrying so much today—did you eat properly and drink some water, or have you been running on empty again?",
+          reply: "Drop your shoulders for a moment. You don't have to carry tomorrow tonight—just rest right here."
+        }
+      };
+      document.querySelectorAll('[data-persona]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const info = personas[btn.getAttribute('data-persona')];
+          if (!info) return;
+          document.querySelectorAll('[data-persona]').forEach((b) => b.classList.toggle('active', b === btn));
+          document.getElementById('personaRoleTitle').textContent = info.role;
+          document.getElementById('personaRoleDesc').textContent = info.desc;
+          document.getElementById('personaOpener').textContent = info.opener;
+          document.getElementById('personaReply').textContent = info.reply;
+        });
+      });
+
+      // Circle waitlist toggle
+      const circleNotifyBtn = document.getElementById('circleNotifyBtn');
+      circleNotifyBtn.addEventListener('click', () => {
+        const saved = circleNotifyBtn.dataset.saved === '1';
+        circleNotifyBtn.dataset.saved = saved ? '0' : '1';
+        circleNotifyBtn.textContent = saved ? 'Notify me when Circle opens' : "We'll let you know";
+      });
+
+      // Interactive real HomeMoodCard selection & real authored quotes
       const moodData = {
         grounded: {
-          label: 'FOR YOUR GROUNDED MOOD',
+          label: 'For your grounded mood',
           quote: '"Within you, there is a stillness and a sanctuary to which you can retreat at any time and be yourself."',
           author: '— Hermann Hesse'
         },
         drifting: {
-          label: 'FOR YOUR DRIFTING MOOD',
+          label: 'For your drifting mood',
           quote: '"Adopt the pace of nature: her secret is patience."',
           author: '— Ralph Waldo Emerson'
         },
         overwhelmed: {
-          label: "FOR WHEN IT'S A LOT",
+          label: "For when it's a lot",
           quote: '"You don\'t have to see the whole staircase, just take the first step."',
           author: '— Martin Luther King Jr.'
         },
         happy: {
-          label: 'FOR YOUR SOFTLY HAPPY MOOD',
+          label: 'For your softly happy mood',
           quote: '"Enjoy the little things, for one day you may look back and realize they were the big things."',
           author: '— Robert Brault'
         }
       };
 
-      const moodChips = document.querySelectorAll('.mood-chip-mini');
+      const moodCards = document.querySelectorAll('.app-mood-card');
       const previewMoodLabel = document.getElementById('previewMoodLabel');
       const previewQuote = document.getElementById('previewQuote');
       const previewAuthor = document.getElementById('previewAuthor');
 
-      moodChips.forEach((chip) => {
-        chip.addEventListener('click', () => {
-          const key = chip.getAttribute('data-mood');
+      moodCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const key = card.getAttribute('data-mood');
           const info = moodData[key];
           if (!info) return;
-          moodChips.forEach((c) => c.classList.toggle('active', c === chip));
+          moodCards.forEach((c) => {
+            const isActive = c === card;
+            c.classList.toggle('active', isActive);
+            const tag = c.querySelector('.m-sel-tag');
+            if (tag) tag.style.display = isActive ? 'inline' : 'none';
+          });
           previewMoodLabel.textContent = info.label;
           previewQuote.textContent = info.quote;
           previewAuthor.textContent = info.author;
         });
       });
-
-      // Automatically resolve direct APK asset link & metadata from GitHub Releases API
-      const releasePageUrl = 'https://github.com/Atixshay/stillspace/releases/tag/Releases';
-      fetch('https://api.github.com/repos/Atixshay/stillspace/releases/tags/Releases')
-        .then((res) => (res.ok ? res.json() : null))
-        .then((release) => {
-          if (!release || !Array.isArray(release.assets)) return;
-          const apkAsset = release.assets.find((a) => typeof a.name === 'string' && a.name.toLowerCase().endsWith('.apk'));
-          if (!apkAsset) return;
-
-          const sizeMb = apkAsset.size ? (apkAsset.size / (1024 * 1024)).toFixed(1) + ' MB' : 'Available';
-          const directUrl = apkAsset.browser_download_url || releasePageUrl;
-
-          document.getElementById('heroDownloadBtn').href = directUrl;
-          document.getElementById('primaryReleaseDownload').href = directUrl;
-          document.getElementById('heroDownloadLabel').textContent = 'Download ' + apkAsset.name + ' (' + sizeMb + ')';
-          document.getElementById('primaryApkButtonText').textContent = 'Download ' + apkAsset.name;
-          document.getElementById('assetFileName').textContent = apkAsset.name;
-          document.getElementById('assetSize').textContent = sizeMb;
-          if (release.tag_name) {
-            document.getElementById('releaseTagChip').textContent = 'Tag: ' + release.tag_name;
-            document.getElementById('heroReleaseText').textContent = (release.name || 'Latest Android Release') + ' · ' + sizeMb;
-          }
-          if (apkAsset.digest) {
-            document.getElementById('assetDigestRow').textContent = apkAsset.digest;
-          }
-        })
-        .catch(() => {
-          // Graceful fallback keeps linking to the GitHub Releases page
-        });
     })();
   </script>
 </body>

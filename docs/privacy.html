@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Stillspace</title>
+  <meta name="description" content="How Stillspace protects your mood logs, private journals, PIN lock, Gmail Mood Sheets, and Chikara AI conversations." />
+  <meta name="theme-color" content="#215545" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600&family=Nunito:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Floating Liquid Glass Navbar -->
+  <div class="nav-wrap">
+    <nav class="navbar" aria-label="Primary navigation">
+      <a href="index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <img class="brand-logo-img" src="assets/logo-nav.png" alt="" />
+        </span>
+        <span>Stillspace</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="index.html#features">Features</a>
+        <a href="index.html#download">Download</a>
+        <a href="index.html#install">Install Guide</a>
+        <a href="privacy.html" class="active">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="https://github.com/Atixshay/stillspace" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle Warm Oat or Night theme" title="Switch theme">
+          <svg id="themeIconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <svg id="themeIconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+
+        <a id="navDownloadBtn"
+           class="btn btn-primary btn-sm"
+           data-apk-download="true"
+           href="https://github.com/Atixshay/stillspace/releases/download/Releases/app-debug.apk"
+           download="app-debug.apk">Get APK</a>
+
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileDrawer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <div class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+      <a href="index.html">Home</a>
+      <a href="index.html#features">Features</a>
+      <a href="index.html#download">Download APK</a>
+      <a href="privacy.html" class="active">Privacy Policy</a>
+      <a href="terms.html">Terms &amp; Conditions</a>
+      <a href="https://github.com/Atixshay/stillspace" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+    </div>
+  </div>
+
+  <main class="container legal-shell">
+    <section class="legal-hero">
+      <div class="legal-header-card">
+        <div class="eyebrow mono" style="margin-bottom: 10px;">YOUR SANCTUARY, YOUR RULES · UPDATED DEC 2026</div>
+        <h1>Privacy Policy</h1>
+        <p>
+          Your journal pages, mood check-ins, and conversations with Chikara belong strictly to you. Stillspace never sells your emotional data, runs third-party ad SDKs, or profiles you for advertising.
+        </p>
+      </div>
+
+      <div class="legal-grid">
+        <article class="legal-card">
+          <h2>1. Account Isolation &amp; Personal Lock</h2>
+          <p>
+            Stillspace authenticates you via Google Sign-In (Jetpack Credential Manager and Firebase Authentication). Your mood check-ins, journal entries, saved affirmations, and Chikara chat history are encrypted in transit over HTTPS/TLS and stored under your unique account ID with strict owner-only Cloud Firestore security rules.
+          </p>
+          <ul>
+            <li>Optional <strong>4-digit Privacy PIN</strong> is stored on your device only as a salted cryptographic PBKDF2 hash—never in plaintext.</li>
+            <li>When Privacy PIN lock is enabled, Stillspace enables <code>FLAG_SECURE</code> to mask app previews in Recents and prevent screenshots.</li>
+            <li>Android cloud backups (<code>allowBackup="false"</code>) are disabled to keep local preferences private to your device.</li>
+          </ul>
+        </article>
+
+        <article class="legal-card">
+          <h2>2. Chikara AI Conversations</h2>
+          <p>
+            Whether you choose <strong>The Mentor</strong>, <strong>The Friend</strong>, or <strong>The Sister</strong>, your messages are sent securely via Firebase AI Logic with Firebase App Check verification solely to generate supportive responses. Your reflections are never sold or used to build ad profiles.
+          </p>
+        </article>
+
+        <article class="legal-card">
+          <h2>3. Optional Gmail Mood Sheet Delivery</h2>
+          <p>
+            If you choose to email yourself a weekly or monthly Mood Sheet, Stillspace requests permission for the narrow Google OAuth <code>gmail.send</code> scope only when you trigger or enable delivery.
+          </p>
+          <ul>
+            <li>Stillspace uses this permission strictly to compose and send your own Mood Sheet summary and CSV attachment to your registered Gmail address.</li>
+            <li>Stillspace does <strong>not</strong> read, scan, search, or store messages from your Gmail inbox.</li>
+          </ul>
+        </article>
+
+        <article class="legal-card">
+          <h2>4. Retention, DPDP Act &amp; GDPR Rights</h2>
+          <p>
+            We retain your reflections only as long as you keep your Stillspace account active. Under India's Digital Personal Data Protection (DPDP) Act and the GDPR, you have full control over your data:
+          </p>
+          <ul>
+            <li><strong>Access &amp; Portability:</strong> Export all stored profile data, mood logs, journals, and Chikara chats as a JSON file anytime from <em>Settings → Your Data &amp; Privacy</em>.</li>
+            <li><strong>Correction &amp; Consent Withdrawal:</strong> Update your preferred name or disable optional features such as automatic Mood Sheet emails at any time.</li>
+            <li><strong>Permanent Erasure:</strong> Delete your entire Stillspace account and cloud records immediately from Settings.</li>
+          </ul>
+        </article>
+
+        <article class="legal-card">
+          <h2>5. Website &amp; GitHub API Notice</h2>
+          <p>
+            This Stillspace download website stores only your chosen Light/Dark theme preference locally in your browser (<code>localStorage</code>). It queries the public GitHub Releases API directly from your browser to resolve the latest APK download link and live release download count, and does not drop tracking cookies.
+          </p>
+        </article>
+      </div>
+
+      <div class="legal-actions">
+        <a class="btn btn-primary" href="index.html">Back to Stillspace Home</a>
+        <a class="btn btn-secondary" href="terms.html">Read Terms &amp; Conditions</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-brand-block">
+        <div><strong class="serif" style="color:var(--ink); font-size:1.05rem;">Stillspace</strong> · A calm space for your mind.</div>
+        <div class="footer-credits">Developed by Atishay and Vedika</div>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="index.html#download">Download</a>
+        <a href="privacy.html" class="active">Privacy Policy</a>
+        <a href="terms.html">Terms &amp; Conditions</a>
+        <a href="https://github.com/Atixshay/stillspace/releases/tag/Releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href="https://github.com/Atixshay/stillspace" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="site.js"></script>
+</body>
+</html>
