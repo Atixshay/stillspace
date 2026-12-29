@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Stillspace for iOS — Quiet Emotional Wellness</title>
+  <meta name="description" content="Stillspace private emotional wellness sanctuary built exclusively for iPhone and iPad." />
+  <meta name="theme-color" content="#215545" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Stillspace" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600&family=Nunito:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+
+  <!-- Strict iOS-Only Access Gate (shown to Android, Windows, Linux, desktop macOS) -->
+  <main id="iosOnlyGate" class="gate-screen hidden" role="main" aria-labelledby="iosGateTitle">
+    <div class="gate-card">
+      <img class="gate-logo" src="assets/apple-touch-icon.png" alt="Stillspace icon" />
+      <div class="gate-eyebrow mono">iPhone &amp; iPad Exclusive</div>
+      <h1 id="iosGateTitle">Stillspace Web is only for iOS</h1>
+      <p id="iosGateMessage">
+        This web app is designed exclusively for iPhone and iPad users. On Android, please use the native Stillspace app for the full experience.
+      </p>
+      <div class="gate-actions">
+        <a id="androidFallbackBtn" class="btn btn-primary" href="index.html#download">Download Android APK</a>
+        <a class="btn btn-secondary" href="index.html">Back to Stillspace Home</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Privacy PIN Lock Gate (iOS only, when user enables PIN) -->
+  <main id="pinLockGate" class="gate-screen hidden" role="main" aria-labelledby="pinLockTitle">
+    <div class="gate-card">
+      <div class="gate-icon-circle" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <h1 id="pinLockTitle">Stillspace is locked</h1>
+      <p>Enter your 4-digit privacy PIN to open your mood logs and journal.</p>
+      <div id="pinDots" class="pin-dots" aria-label="PIN digits entered">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <div id="pinErrorText" class="pin-error" role="alert"></div>
+      <div id="pinKeypad" class="pin-keypad" role="group" aria-label="PIN keypad"></div>
+    </div>
+  </main>
+
+  <!-- Main iOS Sanctuary App -->
+  <div id="appShell" class="app-shell hidden">
+    <header class="app-header">
+      <div class="header-brand">
+        <img src="assets/apple-touch-icon.png" alt="Stillspace" />
+        <div>
+          <div id="headerDate" class="header-date mono">TODAY</div>
+          <div class="header-title">Stillspace</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Toggle Warm Oat or Night theme">
+          <svg id="iconSun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+        <button id="quickLockBtn" class="icon-btn hidden" type="button" aria-label="Lock Stillspace now">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Shown only in Safari on iOS before Add to Home Screen -->
+    <section id="installBanner" class="install-banner hidden" aria-label="Install Stillspace">
+      <div>
+        <strong>Install on your iPhone</strong>
+        <span>Tap Share → <em>Add to Home Screen</em> for fullscreen offline use.</span>
+      </div>
+      <button id="dismissInstallBtn" class="icon-btn" type="button" aria-label="Dismiss install tip">✕</button>
+    </section>
+
+    <!-- HOME TAB -->
+    <section id="tab-home" class="tab-panel">
+      <div class="card">
+        <div class="row-between">
+          <span class="eyebrow mono">iOS Sanctuary</span>
+          <span id="streakBadge" class="pill mono">0-day streak</span>
+        </div>
+        <div class="greeting-block">
+          <h1 id="greetingHeading">Take a quiet breath</h1>
+          <p id="greetingSub">Check in gently—everything stays privately on your device.</p>
+        </div>
+        <div id="homeMoodGrid" class="mood-grid" role="group" aria-label="Quick mood check-in"></div>
+        <div class="inline-actions">
+          <button id="openBreathingBtn" class="btn btn-primary" type="button">4-7-8 Breathing</button>
+          <button id="goJournalBtn" class="btn btn-secondary" type="button">Open Journal</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="eyebrow mono">Soundscapes</div>
+            <h2 class="card-title">Ambient audio</h2>
+          </div>
+          <span id="audioStatusPill" class="pill pill-warm">Paused</span>
+        </div>
+        <div id="homeTrackRow" class="track-row" role="group" aria-label="Soundscape selection"></div>
+        <div class="player-bar">
+          <div class="player-info">
+            <strong id="activeTrackTitle">Midnight Matcha Lo-Fi</strong>
+            <span id="activeTrackSub">Soft vinyl + distant rain</span>
+          </div>
+          <button id="audioToggleBtn" class="play-btn" type="button" aria-label="Play or pause ambient soundscape">
+            <svg id="iconPlay" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="7 4 20 12 7 20 7 4"/>
+            </svg>
+            <svg id="iconPause" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1"/>
+              <rect x="14" y="4" width="4" height="16" rx="1"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div id="homeQuoteLabel" class="eyebrow mono">For your grounded mood</div>
+            <h2 class="card-title">Daily affirmation</h2>
+          </div>
+          <button id="shuffleHomeQuoteBtn" class="btn btn-secondary btn-sm" type="button">Next</button>
+        </div>
+        <div class="quote-box">
+          <p id="homeQuoteText" class="quote-text"></p>
+          <span id="homeQuoteAuthor" class="quote-author"></span>
+        </div>
+        <button id="saveHomeQuoteBtn" class="btn btn-secondary btn-sm" type="button">Save affirmation</button>
+      </div>
+    </section>
+
+    <!-- MOODS TAB -->
+    <section id="tab-moods" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="eyebrow mono">Daily Check-In</div>
+            <h2 class="card-title">How are you really?</h2>
+          </div>
+          <button id="exportCsvBtn" class="btn btn-secondary btn-sm" type="button">Export CSV</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-cell">
+            <div id="statTotal" class="stat-value">0</div>
+            <div class="stat-label">Check-ins</div>
+          </div>
+          <div class="stat-cell">
+            <div id="statSteady" class="stat-value">0%</div>
+            <div class="stat-label">Steady</div>
+          </div>
+          <div class="stat-cell">
+            <div id="statStreak" class="stat-value">0</div>
+            <div class="stat-label">Streak</div>
+          </div>
+        </div>
+        <div id="trackerMoodGrid" class="mood-grid" role="group" aria-label="Full mood options"></div>
+        <div>
+          <span class="field-label">Context tags</span>
+          <div id="contextTagWrap" class="tag-wrap"></div>
+        </div>
+        <div>
+          <label class="field-label" for="moodNoteInput">Optional note</label>
+          <textarea id="moodNoteInput" class="text-area" style="min-height:84px;" maxlength="500" placeholder="A quick sentence about today..."></textarea>
+        </div>
+        <button id="saveMoodBtn" class="btn btn-primary" type="button">Save today's check-in</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Recent check-ins</h2>
+        </div>
+        <div id="moodHistoryList" class="entry-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Saved affirmations</h2>
+        </div>
+        <div id="savedQuotesList" class="entry-list"></div>
+      </div>
+    </section>
+
+    <!-- JOURNAL TAB -->
+    <section id="tab-journal" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="eyebrow mono">Private Space</div>
+            <h2 class="card-title">Journal Corner</h2>
+          </div>
+          <button id="toggleFontBtn" class="btn btn-secondary btn-sm" type="button">Font: Serif</button>
+        </div>
+        <div id="journalPromptBox" class="prompt-quote"></div>
+        <div class="row-between">
+          <button id="nextPromptBtn" class="btn btn-secondary btn-sm" type="button">New prompt</button>
+          <span id="journalWordCount" class="mono" style="font-size:0.78rem; color:var(--ink-muted);">0 words</span>
+        </div>
+        <div>
+          <label class="field-label" for="journalTitleInput">Title (optional)</label>
+          <input id="journalTitleInput" class="text-input" type="text" maxlength="120" placeholder="Quiet reflection" />
+        </div>
+        <div>
+          <label class="field-label" for="journalContentInput">Your thoughts</label>
+          <textarea id="journalContentInput" class="text-area serif-mode" maxlength="10000" placeholder="Write freely—this stays only on your iPhone or iPad."></textarea>
+        </div>
+        <button id="saveJournalBtn" class="btn btn-primary" type="button">Save entry</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Saved entries</h2>
+          <span id="journalCountBadge" class="pill mono">0</span>
+        </div>
+        <div id="journalList" class="entry-list"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS TAB -->
+    <section id="tab-settings" class="tab-panel hidden">
+      <div class="card">
+        <div class="eyebrow mono">Preferences</div>
+        <h2 class="card-title">Your Sanctuary</h2>
+        <div>
+          <label class="field-label" for="preferredNameInput">Preferred name</label>
+          <div class="inline-actions" style="flex-wrap:nowrap;">
+            <input id="preferredNameInput" class="text-input" type="text" maxlength="40" placeholder="Friend" />
+            <button id="saveNameBtn" class="btn btn-primary btn-sm" type="button" style="flex-shrink:0;">Save</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-copy">
+            <strong>4-Digit Privacy PIN</strong>
+            <span id="pinStatusText">Off — tap to protect your entries on this device</span>
+          </div>
+          <button id="managePinBtn" class="btn btn-secondary btn-sm" type="button">Set PIN</button>
+        </div>
+        <div class="settings-row">
+          <div class="settings-copy">
+            <strong>Remove PIN Lock</strong>
+            <span>Turn off the 4-digit passcode</span>
+          </div>
+          <button id="disablePinBtn" class="btn btn-danger btn-sm hidden" type="button">Turn off</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow mono">Data &amp; Privacy</div>
+        <h2 class="card-title">Local-only on iOS</h2>
+        <p style="font-size:0.88rem; color:var(--ink-muted);">
+          Your mood logs, journal entries, and saved affirmations are stored strictly inside your iPhone or iPad browser storage—never uploaded to any server.
+        </p>
+        <div class="inline-actions">
+          <button id="exportJsonBtn" class="btn btn-secondary" type="button">Export JSON backup</button>
+          <button id="clearDataBtn" class="btn btn-danger" type="button">Erase all data</button>
+        </div>
+        <div class="inline-actions" style="margin-top:4px;">
+          <a class="btn btn-secondary btn-sm" href="privacy.html">Privacy Policy</a>
+          <a class="btn btn-secondary btn-sm" href="terms.html">Terms</a>
+        </div>
+      </div>
+
+      <p class="footer-credit">Stillspace for iOS · Developed by Atishay and Vedika</p>
+    </section>
+  </div>
+
+  <!-- Floating Liquid Glass Bottom Nav -->
+  <div id="bottomNavWrap" class="bottom-nav-wrap hidden">
+    <nav class="bottom-nav" aria-label="App navigation">
+      <button class="nav-tab active" type="button" data-tab="home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/>
+        </svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-tab" type="button" data-tab="moods">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+          <line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>
+        </svg>
+        <span>Moods</span>
+      </button>
+      <button class="nav-tab" type="button" data-tab="journal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        <span>Journal</span>
+      </button>
+      <button class="nav-tab" type="button" data-tab="settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+        </svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 4-7-8 Breathing Modal -->
+  <div id="breathingModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="breathingTitle">
+    <div class="modal-card">
+      <div class="eyebrow mono">Guided Reset</div>
+      <h2 id="breathingTitle" class="serif">4-7-8 Breathing</h2>
+      <div id="breathOrb" class="breath-orb">
+        <span id="breathPhase" class="breath-phase">Ready</span>
+        <span id="breathCount" class="breath-count">4</span>
+      </div>
+      <p id="breathHint" style="font-size:0.88rem; color:var(--ink-muted);">Inhale gently for 4s, hold for 7s, exhale slowly for 8s.</p>
+      <button id="closeBreathingBtn" class="btn btn-secondary" type="button">Done</button>
+    </div>
+  </div>
+
+  <!-- Set PIN Modal -->
+  <div id="setPinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="setPinTitle">
+    <div class="modal-card">
+      <h2 id="setPinTitle" class="serif">Create 4-digit PIN</h2>
+      <p style="font-size:0.88rem; color:var(--ink-muted);">Saved locally as a salted PBKDF2 hash—never in plain text.</p>
+      <input id="newPinInput" class="text-input mono" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" style="text-align:center; font-size:1.4rem; letter-spacing:0.4em; max-width:180px;" />
+      <div id="setPinError" class="pin-error"></div>
+      <div class="inline-actions">
+        <button id="cancelSetPinBtn" class="btn btn-secondary btn-sm" type="button">Cancel</button>
+        <button id="confirmSetPinBtn" class="btn btn-primary btn-sm" type="button">Save PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
