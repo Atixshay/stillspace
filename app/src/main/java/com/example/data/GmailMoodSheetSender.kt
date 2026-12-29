@@ -36,6 +36,9 @@ object GmailMoodSheetSender {
 
     private val EMAIL_REGEX = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
     private val HEADER_STRIP_REGEX = Regex("[\\r\\n\\u0000-\\u001F\\u007F]")
+    private val BEARER_TOKEN_REGEX = Regex("^[^\\s\\u0000-\\u001F\\u007F]{1,4096}$")
+    private const val MAX_BODY_CHARS = 50_000
+    private const val MAX_CSV_CHARS = 500_000
 
     private val httpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
@@ -102,6 +105,9 @@ object GmailMoodSheetSender {
         raw.replace(Regex("[^a-zA-Z0-9._\\-]"), "_")
             .ifBlank { "stillspace_mood_sheet.csv" }
 
+    internal fun isSafeBearerToken(token: String): Boolean =
+        BEARER_TOKEN_REGEX.matches(token)
+
     internal fun buildRawMimeBase64Url(
         toEmail: String,
         subject: String,
@@ -116,9 +122,11 @@ object GmailMoodSheetSender {
         val encodedSubject = "=?UTF-8?B?${Base64.encodeToString(cleanSubject.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)}?="
         val safeFileName = sanitizeAttachmentFileName(csvAttachmentName)
 
+        val boundedBody = bodyText.take(MAX_BODY_CHARS)
+        val boundedCsv = csvContent.take(MAX_CSV_CHARS)
         val boundary = "stillspace_${UUID.randomUUID().toString().replace("-", "")}"
-        val bodyBase64 = Base64.encodeToString(bodyText.toByteArray(Charsets.UTF_8), Base64.DEFAULT).trimEnd()
-        val csvBase64 = Base64.encodeToString(csvContent.toByteArray(Charsets.UTF_8), Base64.DEFAULT).trimEnd()
+        val bodyBase64 = Base64.encodeToString(boundedBody.toByteArray(Charsets.UTF_8), Base64.DEFAULT).trimEnd()
+        val csvBase64 = Base64.encodeToString(boundedCsv.toByteArray(Charsets.UTF_8), Base64.DEFAULT).trimEnd()
 
         val mime = buildString {
             append("To: ").append(cleanTo).append("\r\n")
@@ -155,6 +163,12 @@ object GmailMoodSheetSender {
         csvContent: String
     ): Result<Unit> = withContext(Dispatchers.IO) {
         try {
+            val cleanToken = accessToken.trim()
+            if (!isSafeBearerToken(cleanToken)) {
+                return@withContext Result.failure(
+                    IllegalStateException("Gmail authorization token was invalid. Please try again.")
+                )
+            }
             val rawMessage = buildRawMimeBase64Url(
                 toEmail = toEmail,
                 subject = subject,
@@ -168,7 +182,7 @@ object GmailMoodSheetSender {
 
             val request = Request.Builder()
                 .url(GMAIL_SEND_ENDPOINT)
-                .addHeader("Authorization", "Bearer $accessToken")
+                .addHeader("Authorization", "Bearer $cleanToken")
                 .post(jsonPayload.toRequestBody("application/json; charset=utf-8".toMediaType()))
                 .build()
 

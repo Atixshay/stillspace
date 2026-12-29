@@ -291,12 +291,11 @@ object MoodReportGenerator {
 
     internal fun escapeCsvCell(raw: String): String {
         val cleaned = raw.replace(Regex("[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]"), "")
-        // Neutralize spreadsheet formula prefixes (=, +, -, @, tab, cr)
-        val safeFormula = if (cleaned.isNotEmpty() && cleaned[0] in charArrayOf('=', '+', '-', '@', '\t', '\r')) {
-            "'$cleaned"
-        } else {
-            cleaned
-        }
+        // Neutralize spreadsheet formula prefixes (=, +, -, @, tab, cr), including after leading spaces
+        val trimmedStart = cleaned.trimStart()
+        val startsWithFormula = (cleaned.isNotEmpty() && cleaned[0] in charArrayOf('=', '+', '-', '@', '\t', '\r')) ||
+            (trimmedStart.isNotEmpty() && trimmedStart[0] in charArrayOf('=', '+', '-', '@'))
+        val safeFormula = if (startsWithFormula) "'$cleaned" else cleaned
         val escaped = safeFormula.replace("\"", "\"\"")
         return "\"$escaped\""
     }
@@ -395,8 +394,16 @@ object MoodReportGenerator {
                 oldFile.delete()
             }
         }
-        val cleanPrefix = fileNamePrefix.replace(Regex("[^a-zA-Z0-9_\\-]"), "_")
+        val cleanPrefix = fileNamePrefix
+            .replace(Regex("[^a-zA-Z0-9_\\-]"), "_")
+            .trim('_')
+            .take(80)
+            .ifBlank { "mood_sheet" }
         val file = File(dir, "$cleanPrefix.csv")
+        val dirCanonical = dir.canonicalPath + File.separator
+        require(file.canonicalPath.startsWith(dirCanonical)) {
+            "Unsafe mood sheet file path."
+        }
         file.writeText(csvContent, Charsets.UTF_8)
         return FileProvider.getUriForFile(
             context,

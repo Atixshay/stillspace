@@ -119,6 +119,23 @@ class ExampleUnitTest {
     }
 
     @Test
+    fun moodReportGenerator_neutralizesLeadingWhitespaceFormulasAndControlChars() {
+        assertEquals("\"'   =SUM(1,2)\"", com.example.data.MoodReportGenerator.escapeCsvCell("   =SUM(1,2)"))
+        assertEquals("\"' +cmd|' /C calc'!A0\"", com.example.data.MoodReportGenerator.escapeCsvCell(" +cmd|' /C calc'!A0"))
+        assertEquals("\"'@IMPORTXML(1)\"", com.example.data.MoodReportGenerator.escapeCsvCell("@IMPORTXML(1)"))
+        assertEquals("\"Calm day\"", com.example.data.MoodReportGenerator.escapeCsvCell("Calm\u0000 day"))
+    }
+
+    @Test
+    fun gmailMoodSheetSender_rejectsUnsafeBearerTokens() {
+        assertTrue(com.example.data.GmailMoodSheetSender.isSafeBearerToken("ya29.a0AfH6SMBxValidToken_123-456"))
+        assertFalse(com.example.data.GmailMoodSheetSender.isSafeBearerToken(""))
+        assertFalse(com.example.data.GmailMoodSheetSender.isSafeBearerToken("bad\r\nX-Injected: true"))
+        assertFalse(com.example.data.GmailMoodSheetSender.isSafeBearerToken("has space token"))
+        assertFalse(com.example.data.GmailMoodSheetSender.isSafeBearerToken("null\u0000byte"))
+    }
+
+    @Test
     fun moodType_everyAffirmationHasQuoteAndAuthor() {
         com.example.data.model.MoodType.entries.forEach { mood ->
             assertTrue("Missing authored quotes for ${mood.id}", mood.authoredQuotes.isNotEmpty())

@@ -64,15 +64,11 @@ jobs:
             if [ -s debug.keystore.base64 ]; then
               base64 --decode debug.keystore.base64 > debug.keystore
             else
-              keytool -genkeypair -v \
-                -keystore debug.keystore \
-                -storepass android \
-                -alias androiddebugkey \
-                -keypass android \
-                -keyalg RSA -keysize 2048 -validity 10000 \
-                -dname "CN=Android Debug,O=Android,C=US"
+              echo "::error::Missing debug.keystore.base64 in repo root. Copy debug.keystore.base64 from AI Studio so the APK SHA-1 matches app/google-services.json."
+              exit 1
             fi
           fi
+          keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA1:|SHA256:" || true
 
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew

@@ -13,7 +13,6 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.example.ui.theme.AccentPalette
 import com.example.ui.theme.ThemeMode
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -165,37 +164,36 @@ class PreferencesRepository(private val context: Context) {
     }
 
     suspend fun verifyPrivacyPin(candidatePin: String, nowMs: Long = System.currentTimeMillis()): PinVerificationResult {
-        val prefs = context.stillspaceDataStore.data.first()
-        val lockoutUntil = prefs[Keys.PIN_LOCKOUT_UNTIL_MS] ?: 0L
-        if (lockoutUntil > nowMs) {
-            val remainingSec = (((lockoutUntil - nowMs) + 999L) / 1000L).toInt().coerceAtLeast(1)
-            return PinVerificationResult.LockedOut(remainingSec)
-        }
+        var outcome: PinVerificationResult = PinVerificationResult.Invalid(PinSecurity.MAX_FAILED_ATTEMPTS)
+        context.stillspaceDataStore.edit { mutable ->
+            val lockoutUntil = mutable[Keys.PIN_LOCKOUT_UNTIL_MS] ?: 0L
+            if (lockoutUntil > nowMs) {
+                val remainingSec = (((lockoutUntil - nowMs) + 999L) / 1000L).toInt().coerceAtLeast(1)
+                outcome = PinVerificationResult.LockedOut(remainingSec)
+                return@edit
+            }
 
-        val hash = prefs[Keys.PRIVACY_LOCK_PIN_HASH].orEmpty()
-        val salt = prefs[Keys.PRIVACY_LOCK_PIN_SALT].orEmpty()
-        if (PinSecurity.verifyPin(candidatePin, hash, salt)) {
-            context.stillspaceDataStore.edit { mutable ->
+            val hash = mutable[Keys.PRIVACY_LOCK_PIN_HASH].orEmpty()
+            val salt = mutable[Keys.PRIVACY_LOCK_PIN_SALT].orEmpty()
+            if (PinSecurity.verifyPin(candidatePin, hash, salt)) {
                 mutable[Keys.PIN_FAILED_ATTEMPTS] = 0
                 mutable[Keys.PIN_LOCKOUT_UNTIL_MS] = 0L
+                outcome = PinVerificationResult.Success
+                return@edit
             }
-            return PinVerificationResult.Success
-        }
 
-        val nextAttempts = (prefs[Keys.PIN_FAILED_ATTEMPTS] ?: 0) + 1
-        return if (nextAttempts >= PinSecurity.MAX_FAILED_ATTEMPTS) {
-            val nextLockout = nowMs + PinSecurity.LOCKOUT_DURATION_MS
-            context.stillspaceDataStore.edit { mutable ->
+            val nextAttempts = (mutable[Keys.PIN_FAILED_ATTEMPTS] ?: 0) + 1
+            if (nextAttempts >= PinSecurity.MAX_FAILED_ATTEMPTS) {
+                val nextLockout = nowMs + PinSecurity.LOCKOUT_DURATION_MS
                 mutable[Keys.PIN_FAILED_ATTEMPTS] = 0
                 mutable[Keys.PIN_LOCKOUT_UNTIL_MS] = nextLockout
-            }
-            PinVerificationResult.LockedOut((PinSecurity.LOCKOUT_DURATION_MS / 1000L).toInt())
-        } else {
-            context.stillspaceDataStore.edit { mutable ->
+                outcome = PinVerificationResult.LockedOut((PinSecurity.LOCKOUT_DURATION_MS / 1000L).toInt())
+            } else {
                 mutable[Keys.PIN_FAILED_ATTEMPTS] = nextAttempts
+                outcome = PinVerificationResult.Invalid(PinSecurity.MAX_FAILED_ATTEMPTS - nextAttempts)
             }
-            PinVerificationResult.Invalid(PinSecurity.MAX_FAILED_ATTEMPTS - nextAttempts)
         }
+        return outcome
     }
 
     suspend fun setAutoPlayJournalAudio(enabled: Boolean) {
@@ -207,7 +205,8 @@ class PreferencesRepository(private val context: Context) {
     }
 
     suspend fun markMonthlyDigestHandled(monthKey: String) {
-        val clean = monthKey.trim().take(7)
+        val clean = monthKey.trim()
+        if (!Regex("^[0-9]{4}-[0-9]{2}$").matches(clean)) return
         context.stillspaceDataStore.edit { it[Keys.LAST_HANDLED_MONTHLY_DIGEST_MONTH] = clean }
     }
 

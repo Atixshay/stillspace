@@ -120,5 +120,3 @@ A calm, private Android emotional wellness sanctuary built with **Kotlin**, **Je
 
 - All personal journal entries, mood logs, saved affirmations, and Chikara chat messages are isolated under the signed-in user's UID in Cloud Firestore and cannot be read or modified by other accounts.
 - Users can export all stored data as JSON or permanently delete their account data directly from **Settings**.
-
-## Developed with <3 by [Atixshay][https://github.com/Atixshay]

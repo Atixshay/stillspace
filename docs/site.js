@@ -72,14 +72,31 @@
     }
   }
 
+  function isSafeApkDownloadUrl(rawUrl) {
+    try {
+      const parsed = new URL(rawUrl);
+      if (parsed.protocol !== 'https:') return false;
+      const host = parsed.hostname.toLowerCase();
+      return host === 'github.com' || host.endsWith('.githubusercontent.com');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function sanitizeFileName(rawName) {
+    const cleaned = String(rawName || 'app-debug.apk').replace(/[^a-zA-Z0-9._\-]/g, '_');
+    return cleaned.toLowerCase().endsWith('.apk') ? cleaned : 'app-debug.apk';
+  }
+
   function applyReleaseData(releaseList) {
     const releases = Array.isArray(releaseList) ? releaseList : [releaseList];
     let totalApkDownloads = 0;
     let chosenRelease = null;
     let chosenAsset = null;
+    let chosenTimestamp = -1;
 
     for (const rel of releases) {
-      if (!rel || !Array.isArray(rel.assets)) continue;
+      if (!rel || rel.draft || !Array.isArray(rel.assets)) continue;
       const apks = rel.assets.filter(
         (a) => typeof a.name === 'string' && a.name.toLowerCase().endsWith('.apk')
       );
@@ -87,17 +104,22 @@
         if (typeof apk.download_count === 'number') {
           totalApkDownloads += apk.download_count;
         }
-      }
-      if (apks.length > 0 && (!chosenRelease || rel.tag_name === 'Releases')) {
-        chosenRelease = rel;
-        chosenAsset = apks[0];
+        if (!apk.browser_download_url || !isSafeApkDownloadUrl(apk.browser_download_url)) continue;
+        const ts = Date.parse(apk.updated_at || apk.created_at || rel.published_at || rel.created_at || '') || 0;
+        const isNewer = ts > chosenTimestamp;
+        const isTiebreakPreferred = ts === chosenTimestamp && rel.tag_name === 'Releases';
+        if (!chosenAsset || isNewer || isTiebreakPreferred) {
+          chosenRelease = rel;
+          chosenAsset = apk;
+          chosenTimestamp = ts;
+        }
       }
     }
 
-    if (!chosenAsset || !chosenAsset.browser_download_url) return false;
+    if (!chosenAsset || !isSafeApkDownloadUrl(chosenAsset.browser_download_url)) return false;
 
     resolvedApkUrl = chosenAsset.browser_download_url;
-    resolvedApkName = chosenAsset.name;
+    resolvedApkName = sanitizeFileName(chosenAsset.name);
     const sizeMb = chosenAsset.size ? (chosenAsset.size / (1024 * 1024)).toFixed(1) + ' MB' : 'Available';
     const formattedDownloads = formatCount(totalApkDownloads);
 
@@ -135,6 +157,7 @@
     for (const endpoint of endpoints) {
       try {
         const res = await fetch(endpoint, {
+          cache: 'no-store',
           headers: { Accept: 'application/vnd.github+json' }
         });
         if (!res.ok) continue;
@@ -156,9 +179,10 @@
   })();
 
   function triggerDirectDownload(url, fileName) {
+    const safeUrl = isSafeApkDownloadUrl(url) ? url : fallbackApkUrl;
     const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', fileName || 'app-debug.apk');
+    link.href = safeUrl;
+    link.setAttribute('download', sanitizeFileName(fileName));
     link.style.display = 'none';
     document.body.appendChild(link);
     link.click();
