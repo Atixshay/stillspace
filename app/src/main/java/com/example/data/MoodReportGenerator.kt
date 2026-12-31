@@ -382,6 +382,299 @@ object MoodReportGenerator {
         appendLine("— Stillspace")
     }
 
+    internal fun escapeHtml(raw: String): String =
+        raw.replace(Regex("[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]"), "")
+            .replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace("\"", "&quot;")
+            .replace("'", "&#39;")
+
+    private fun moodAccentColors(mood: MoodType): Pair<String, String> = when (mood) {
+        MoodType.GROUNDED -> "#E5F2EB" to "#215545"
+        MoodType.HAPPY -> "#E8F4E5" to "#2D6A3E"
+        MoodType.HOPEFUL -> "#E4F1F4" to "#1F5D6B"
+        MoodType.DRIFTING -> "#F6EFE2" to "#7D5B20"
+        MoodType.BURNTOUT -> "#F5EAE4" to "#87482E"
+        MoodType.OVERWHELMED -> "#F7E5E1" to "#9A442D"
+    }
+
+    private fun buildBalanceBarRow(label: String, percent: Int, fillHex: String): String {
+        val clamped = percent.coerceIn(0, 100)
+        val remainder = 100 - clamped
+        val filledCell = if (clamped > 0) {
+            """<td width="$clamped%" style="background-color:$fillHex;height:8px;border-radius:999px;font-size:0;line-height:0;">&nbsp;</td>"""
+        } else {
+            ""
+        }
+        val emptyCell = if (remainder > 0) {
+            """<td width="$remainder%" style="height:8px;font-size:0;line-height:0;">&nbsp;</td>"""
+        } else {
+            ""
+        }
+        return """
+          <tr>
+            <td style="padding:6px 0 3px 0;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#3F443E;line-height:1.3;">${escapeHtml(label)}</td>
+                  <td align="right" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;font-weight:600;color:#1C1B18;line-height:1.3;">$clamped%</td>
+                </tr>
+              </table>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:5px;background-color:#ECE6DC;border-radius:999px;">
+                <tr>
+                  $filledCell
+                  $emptyCell
+                </tr>
+              </table>
+            </td>
+          </tr>
+        """.trimIndent()
+    }
+
+    fun buildEmailHtml(
+        report: MoodPeriodReport,
+        userName: String,
+        aiInsight: String? = null
+    ): String {
+        val safeName = escapeHtml(userName.ifBlank { "there" })
+        val safeTitle = escapeHtml(report.title)
+        val safeRange = escapeHtml(report.dateRangeLabel)
+        val safeSummary = escapeHtml(report.overviewSummary)
+        val periodBadge = if (report.periodType == ReportPeriodType.WEEKLY) {
+            "STILLSPACE · WEEKLY DIGEST"
+        } else {
+            "STILLSPACE · MONTHLY DIGEST"
+        }
+        val periodNoun = if (report.periodType == ReportPeriodType.WEEKLY) "week" else "month"
+        val streakLabel = if (report.longestStreakInPeriod > 0) {
+            "${report.longestStreakInPeriod} day${if (report.longestStreakInPeriod == 1) "" else "s"}"
+        } else {
+            "—"
+        }
+        val deltaNote = report.deltaVsPreviousSteadyPct?.let { delta ->
+            val text = when {
+                delta > 0 -> "↑ $delta% steadier than your previous $periodNoun"
+                delta < 0 -> "↓ ${-delta}% calm shift compared to your previous $periodNoun"
+                else -> "Steady rhythm matching your previous $periodNoun"
+            }
+            val color = if (delta >= 0) "#215545" else "#9A442D"
+            """<p style="margin:12px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;font-weight:600;color:$color;">${escapeHtml(text)}</p>"""
+        }.orEmpty()
+
+        val topMoodBadge = report.topMood?.let { mood ->
+            val (bg, fg) = moodAccentColors(mood)
+            """
+              <span style="display:inline-block;padding:6px 12px;margin:4px 6px 4px 0;background-color:$bg;color:$fg;border-radius:999px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;font-weight:600;">Most frequent: ${escapeHtml(mood.title)}</span>
+            """.trimIndent()
+        }.orEmpty()
+
+        val tagPills = report.topTags.joinToString("\n") { (tag, count) ->
+            """<span style="display:inline-block;padding:6px 11px;margin:4px 6px 4px 0;background-color:#F4EFE7;color:#4E534C;border:1px solid #E5DDD0;border-radius:999px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;">${escapeHtml(tag)} &middot; $count</span>"""
+        }
+
+        val tagsSection = if (topMoodBadge.isNotEmpty() || tagPills.isNotEmpty()) {
+            """
+              <tr>
+                <td style="padding:18px 28px 4px 28px;">
+                  <p style="margin:0 0 8px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#6B6E66;">Patterns &amp; Context</p>
+                  <div>
+                    $topMoodBadge
+                    $tagPills
+                  </div>
+                </td>
+              </tr>
+            """.trimIndent()
+        } else {
+            ""
+        }
+
+        val chikaraSection = if (!aiInsight.isNullOrBlank()) {
+            val formattedInsight = escapeHtml(aiInsight.trim()).replace("\r\n", "\n").replace("\n", "<br/>")
+            """
+              <tr>
+                <td style="padding:20px 28px 4px 28px;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#EEF6F2;border-left:4px solid #215545;border-radius:12px;">
+                    <tr>
+                      <td style="padding:16px 18px;">
+                        <p style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#215545;">Chikara Reflection</p>
+                        <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.6;color:#1F3029;">$formattedInsight</p>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            """.trimIndent()
+        } else {
+            ""
+        }
+
+        val recentLogs = report.logs.sortedByDescending { it.dateKey }.take(7)
+        val extraCount = (report.logs.size - recentLogs.size).coerceAtLeast(0)
+        val fmtKey = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val fmtShort = SimpleDateFormat("MMM d", Locale.US)
+
+        val logRowsHtml = if (recentLogs.isEmpty()) {
+            """
+              <tr>
+                <td colspan="3" style="padding:14px 12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#6B6E66;text-align:center;">No check-ins recorded for this period yet.</td>
+              </tr>
+            """.trimIndent()
+        } else {
+            recentLogs.mapIndexed { idx, log ->
+                val mood = MoodType.fromId(log.moodId)
+                val (bg, fg) = moodAccentColors(mood)
+                val dateLabel = runCatching {
+                    fmtKey.parse(log.dateKey)?.let { fmtShort.format(it) }
+                }.getOrNull() ?: log.dateKey
+                val noteSnippet = log.note.trim().let {
+                    if (it.length > 96) "${it.take(96)}…" else it
+                }
+                val tagsLabel = log.contextTags.take(2).joinToString(", ") { it.trim() }
+                val detailParts = listOf(tagsLabel, noteSnippet).filter { it.isNotBlank() }
+                val detailText = if (detailParts.isEmpty()) "—" else detailParts.joinToString(" — ")
+                val borderTop = if (idx == 0) "" else "border-top:1px solid #EFE9DF;"
+                """
+                  <tr>
+                    <td width="64" valign="top" style="padding:11px 8px 11px 12px;$borderTop font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;font-weight:600;color:#4E534C;white-space:nowrap;">${escapeHtml(dateLabel)}</td>
+                    <td width="112" valign="top" style="padding:9px 8px;$borderTop white-space:nowrap;">
+                      <span style="display:inline-block;padding:4px 9px;background-color:$bg;color:$fg;border-radius:999px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:600;">${escapeHtml(mood.title)}</span>
+                    </td>
+                    <td valign="top" style="padding:11px 12px 11px 8px;$borderTop font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.45;color:#4E534C;">${escapeHtml(detailText)}</td>
+                  </tr>
+                """.trimIndent()
+            }.joinToString("\n")
+        }
+
+        val extraLogsNote = if (extraCount > 0) {
+            """<p style="margin:10px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;color:#6B6E66;">+ $extraCount more check-in${if (extraCount == 1) "" else "s"} included in the attached CSV mood sheet.</p>"""
+        } else {
+            ""
+        }
+
+        val safeAttachmentLabel = escapeHtml("stillspace_mood_sheet_${report.periodKey}.csv")
+
+        return """
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>$safeTitle</title>
+          </head>
+          <body style="margin:0;padding:0;background-color:#FAF6F0;color:#1C1B18;-webkit-font-smoothing:antialiased;">
+            <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">$safeSummary</div>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FAF6F0;">
+              <tr>
+                <td align="center" style="padding:28px 14px 40px 14px;">
+                  <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#FFFFFF;border:1px solid #E8E0D5;border-radius:20px;overflow:hidden;">
+                    <tr>
+                      <td style="background-color:#215545;padding:30px 28px 28px 28px;">
+                        <p style="margin:0 0 12px 0;">
+                          <span style="display:inline-block;padding:5px 11px;background-color:#2E6A57;color:#D6F5E8;border-radius:999px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:0.14em;">$periodBadge</span>
+                        </p>
+                        <h1 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:400;line-height:1.2;color:#FAF6F0;">$safeTitle</h1>
+                        <p style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#CBE6DA;">$safeRange &nbsp;&middot;&nbsp; Prepared for $safeName</p>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding:26px 28px 8px 28px;">
+                        <p style="margin:0 0 14px 0;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.5;color:#1C1B18;">Hi $safeName,</p>
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F7F2EA;border-radius:14px;border:1px solid #EDE5D8;">
+                          <tr>
+                            <td style="padding:16px 18px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#2E322D;">$safeSummary</td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding:18px 22px 6px 22px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                          <tr>
+                            <td width="33.33%" valign="top" style="padding:0 6px;">
+                              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FAF6F0;border:1px solid #EAE2D6;border-radius:14px;">
+                                <tr>
+                                  <td align="center" style="padding:14px 8px;">
+                                    <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:24px;color:#215545;line-height:1.1;">${report.totalCheckIns}</p>
+                                    <p style="margin:5px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;color:#6B6E66;letter-spacing:0.04em;">Check-ins</p>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                            <td width="33.33%" valign="top" style="padding:0 6px;">
+                              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#EEF6F2;border:1px solid #D3E6DC;border-radius:14px;">
+                                <tr>
+                                  <td align="center" style="padding:14px 8px;">
+                                    <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:24px;color:#215545;line-height:1.1;">${report.steadyPercent}%</p>
+                                    <p style="margin:5px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;color:#416356;letter-spacing:0.04em;">Calm &amp; hopeful</p>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                            <td width="33.33%" valign="top" style="padding:0 6px;">
+                              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FAF6F0;border:1px solid #EAE2D6;border-radius:14px;">
+                                <tr>
+                                  <td align="center" style="padding:14px 8px;">
+                                    <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:24px;color:#9A442D;line-height:1.1;">${escapeHtml(streakLabel)}</p>
+                                    <p style="margin:5px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;color:#6B6E66;letter-spacing:0.04em;">Longest run</p>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding:18px 28px 4px 28px;">
+                        <p style="margin:0 0 8px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#6B6E66;">Emotional Balance</p>
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                          ${buildBalanceBarRow("Calm, happy & hopeful", report.steadyPercent, "#2D6A57")}
+                          ${buildBalanceBarRow("Drifting & low battery", report.driftingPercent, "#C48F3A")}
+                          ${buildBalanceBarRow("Overwhelmed", report.overwhelmedPercent, "#9A442D")}
+                        </table>
+                        $deltaNote
+                      </td>
+                    </tr>
+                    $tagsSection
+                    $chikaraSection
+                    <tr>
+                      <td style="padding:22px 28px 8px 28px;">
+                        <p style="margin:0 0 10px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#6B6E66;">Recent Check-Ins</p>
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE2D6;border-radius:14px;overflow:hidden;background-color:#FCFAF6;">
+                          $logRowsHtml
+                        </table>
+                        $extraLogsNote
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding:22px 28px 26px 28px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #ECE4D8;">
+                          <tr>
+                            <td style="padding-top:16px;">
+                              <p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.55;color:#5D615A;">
+                                <strong style="color:#1C1B18;">Attached:</strong> $safeAttachmentLabel &mdash; open in Google Sheets, Excel, or Numbers for your complete log.
+                              </p>
+                              <p style="margin:12px 0 0 0;font-family:Georgia,'Times New Roman',serif;font-size:14px;color:#215545;">
+                                Take one slow breath today. &mdash; <strong>Stillspace</strong>
+                              </p>
+                              <p style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;color:#82857E;">
+                                Sent privately from your own Google account &middot; <a href="https://stillspacewebsite.pages.dev/" style="color:#215545;text-decoration:none;font-weight:600;">stillspacewebsite.pages.dev</a>
+                              </p>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </body>
+          </html>
+        """.trimIndent()
+    }
+
     fun writeMoodSheetToCacheFile(
         context: Context,
         csvContent: String,

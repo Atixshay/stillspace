@@ -38,6 +38,7 @@ object GmailMoodSheetSender {
     private val HEADER_STRIP_REGEX = Regex("[\\r\\n\\u0000-\\u001F\\u007F]")
     private val BEARER_TOKEN_REGEX = Regex("^[^\\s\\u0000-\\u001F\\u007F]{1,4096}$")
     private const val MAX_BODY_CHARS = 50_000
+    private const val MAX_HTML_BODY_CHARS = 100_000
     private const val MAX_CSV_CHARS = 500_000
 
     private val httpClient: OkHttpClient by lazy {
@@ -113,7 +114,8 @@ object GmailMoodSheetSender {
         subject: String,
         bodyText: String,
         csvAttachmentName: String,
-        csvContent: String
+        csvContent: String,
+        bodyHtml: String? = null
     ): String {
         val cleanTo = sanitizeEmailHeader(toEmail, maxLength = 254)
         require(EMAIL_REGEX.matches(cleanTo)) { "Invalid recipient email address." }
@@ -123,8 +125,10 @@ object GmailMoodSheetSender {
         val safeFileName = sanitizeAttachmentFileName(csvAttachmentName)
 
         val boundedBody = bodyText.take(MAX_BODY_CHARS)
+        val safeHtml = bodyHtml?.takeIf { it.isNotBlank() && it.length <= MAX_HTML_BODY_CHARS }
         val boundedCsv = csvContent.take(MAX_CSV_CHARS)
-        val boundary = "stillspace_${UUID.randomUUID().toString().replace("-", "")}"
+        val mixedBoundary = "stillspace_mix_${UUID.randomUUID().toString().replace("-", "")}"
+        val altBoundary = "stillspace_alt_${UUID.randomUUID().toString().replace("-", "")}"
         val bodyBase64 = Base64.encodeToString(boundedBody.toByteArray(Charsets.UTF_8), Base64.DEFAULT).trimEnd()
         val csvBase64 = Base64.encodeToString(boundedCsv.toByteArray(Charsets.UTF_8), Base64.DEFAULT).trimEnd()
 
@@ -132,20 +136,38 @@ object GmailMoodSheetSender {
             append("To: ").append(cleanTo).append("\r\n")
             append("Subject: ").append(encodedSubject).append("\r\n")
             append("MIME-Version: 1.0\r\n")
-            append("Content-Type: multipart/mixed; boundary=\"").append(boundary).append("\"\r\n")
+            append("Content-Type: multipart/mixed; boundary=\"").append(mixedBoundary).append("\"\r\n")
             append("\r\n")
-            append("--").append(boundary).append("\r\n")
-            append("Content-Type: text/plain; charset=\"UTF-8\"\r\n")
-            append("Content-Transfer-Encoding: base64\r\n")
-            append("\r\n")
-            append(bodyBase64).append("\r\n")
-            append("--").append(boundary).append("\r\n")
+            if (safeHtml != null) {
+                val htmlBase64 = Base64.encodeToString(safeHtml.toByteArray(Charsets.UTF_8), Base64.DEFAULT).trimEnd()
+                append("--").append(mixedBoundary).append("\r\n")
+                append("Content-Type: multipart/alternative; boundary=\"").append(altBoundary).append("\"\r\n")
+                append("\r\n")
+                append("--").append(altBoundary).append("\r\n")
+                append("Content-Type: text/plain; charset=\"UTF-8\"\r\n")
+                append("Content-Transfer-Encoding: base64\r\n")
+                append("\r\n")
+                append(bodyBase64).append("\r\n")
+                append("--").append(altBoundary).append("\r\n")
+                append("Content-Type: text/html; charset=\"UTF-8\"\r\n")
+                append("Content-Transfer-Encoding: base64\r\n")
+                append("\r\n")
+                append(htmlBase64).append("\r\n")
+                append("--").append(altBoundary).append("--\r\n")
+            } else {
+                append("--").append(mixedBoundary).append("\r\n")
+                append("Content-Type: text/plain; charset=\"UTF-8\"\r\n")
+                append("Content-Transfer-Encoding: base64\r\n")
+                append("\r\n")
+                append(bodyBase64).append("\r\n")
+            }
+            append("--").append(mixedBoundary).append("\r\n")
             append("Content-Type: text/csv; charset=\"UTF-8\"; name=\"").append(safeFileName).append("\"\r\n")
             append("Content-Disposition: attachment; filename=\"").append(safeFileName).append("\"\r\n")
             append("Content-Transfer-Encoding: base64\r\n")
             append("\r\n")
             append(csvBase64).append("\r\n")
-            append("--").append(boundary).append("--\r\n")
+            append("--").append(mixedBoundary).append("--\r\n")
         }
 
         return Base64.encodeToString(
@@ -160,7 +182,8 @@ object GmailMoodSheetSender {
         subject: String,
         bodyText: String,
         csvAttachmentName: String,
-        csvContent: String
+        csvContent: String,
+        bodyHtml: String? = null
     ): Result<Unit> = withContext(Dispatchers.IO) {
         try {
             val cleanToken = accessToken.trim()
@@ -174,7 +197,8 @@ object GmailMoodSheetSender {
                 subject = subject,
                 bodyText = bodyText,
                 csvAttachmentName = csvAttachmentName,
-                csvContent = csvContent
+                csvContent = csvContent,
+                bodyHtml = bodyHtml
             )
             val jsonPayload = JSONObject().apply {
                 put("raw", rawMessage)
@@ -187,12 +211,30 @@ object GmailMoodSheetSender {
                 .build()
 
             httpClient.newCall(request).execute().use { response ->
+                val errorReason = if (!response.isSuccessful) {
+                    runCatching {
+                        val rawErr = response.body?.string().orEmpty()
+                        val errObj = JSONObject(rawErr).optJSONObject("error")
+                        val status = errObj?.optString("status").orEmpty()
+                        val msg = errObj?.optString("message").orEmpty().take(120)
+                        listOf(status, msg).filter { it.isNotBlank() }.joinToString(": ")
+                    }.getOrDefault("")
+                } else ""
                 when {
                     response.isSuccessful -> Result.success(Unit)
                     response.code == 401 || response.code == 403 -> {
-                        Result.failure(
-                            IllegalStateException("Gmail send permission is needed. Please allow access when prompted.")
-                        )
+                        val detail = when {
+                            "disabled" in errorReason.lowercase() || "not been used" in errorReason.lowercase() ->
+                                "Gmail API isn't enabled in Google Cloud Console yet. Use Share CSV for now."
+                            "insufficient" in errorReason.lowercase() || "scope" in errorReason.lowercase() ->
+                                "Gmail send scope wasn't granted. Please allow email access when prompted."
+                            else ->
+                                "Gmail send permission is needed (${response.code}). Please allow access or use Share CSV."
+                        }
+                        if (BuildConfig.DEBUG) {
+                            Log.w(TAG, "Gmail send HTTP ${response.code}: $errorReason")
+                        }
+                        Result.failure(IllegalStateException(detail))
                     }
                     response.code == 429 -> {
                         Result.failure(
@@ -201,10 +243,10 @@ object GmailMoodSheetSender {
                     }
                     else -> {
                         if (BuildConfig.DEBUG) {
-                            Log.w(TAG, "Gmail send HTTP status: ${response.code}")
+                            Log.w(TAG, "Gmail send HTTP status: ${response.code} $errorReason")
                         }
                         Result.failure(
-                            IllegalStateException("Couldn't send via Gmail right now. Please try again or use Share CSV.")
+                            IllegalStateException("Couldn't send via Gmail (${response.code}). Please try again or use Share CSV.")
                         )
                     }
                 }

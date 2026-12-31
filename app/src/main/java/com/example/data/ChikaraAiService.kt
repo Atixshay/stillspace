@@ -219,8 +219,12 @@ class ChikaraAiService {
             }
             val msg = e.message.orEmpty().lowercase()
             val friendly = when {
-                "app check" in msg || "403" in msg ->
-                    "Verification is still warming up. Please try again in a few seconds."
+                "recaptcha" in msg || "attestation" in msg ->
+                    "Device verification failed (reCAPTCHA). Please check Firebase App Check settings for this build."
+                "app check" in msg || "appcheck" in msg ->
+                    "App Check blocked Chikara AI for this build. Unenforce Firebase AI Logic App Check or register this build's provider in Firebase Console."
+                "403" in msg || "permission_denied" in msg || "permission denied" in msg ->
+                    "Chikara AI access was denied (403). Check Firebase AI Logic & App Check settings in Firebase Console."
                 "network" in msg || "unavailable" in msg || "connect" in msg ->
                     "You seem to be offline. Reconnect to chat with Chikara."
                 else ->

@@ -136,6 +136,55 @@ class ExampleUnitTest {
     }
 
     @Test
+    fun moodReportGenerator_buildsEscapedStyledHtmlEmailWithPreviewAndOverflow() {
+        val logs = (1..8).map { day ->
+            com.example.data.model.MoodLog(
+                dateKey = "2026-12-%02d".format(day),
+                moodId = if (day % 2 == 0) {
+                    com.example.data.model.MoodType.GROUNDED.id
+                } else {
+                    com.example.data.model.MoodType.OVERWHELMED.id
+                },
+                contextTags = listOf(if (day == 8) "<img src=x onerror=alert(1)>" else "Sleep"),
+                note = if (day == 8) "Felt \"steady\" & calm <script>bad()</script>" else "Check-in $day"
+            )
+        }
+        val report = com.example.data.MoodReportGenerator.buildMonthlyReport(
+            moodLogs = logs,
+            monthKey = "2026-12"
+        )
+        val html = com.example.data.MoodReportGenerator.buildEmailHtml(
+            report = report,
+            userName = "Maya <Admin>'s & Co",
+            aiInsight = "Pause & breathe <script>x()</script>\nYou showed up steadily."
+        )
+
+        assertTrue(html.contains("STILLSPACE · MONTHLY DIGEST"))
+        assertTrue(html.contains("December 2026 Mood Report"))
+        assertTrue(html.contains("Chikara Reflection"))
+        assertTrue(html.contains("stillspace_mood_sheet_2026-12.csv"))
+        assertTrue(html.contains("+ 1 more check-in"))
+        assertTrue(html.contains("Emotional Balance"))
+        assertTrue(html.contains("50%"))
+        assertTrue(html.contains("8 day"))
+        // Raw HTML / script payloads must never appear unescaped
+        assertFalse(html.contains("<script>"))
+        assertFalse(html.contains("<img src=x"))
+        assertTrue(html.contains("&lt;script&gt;bad()&lt;/script&gt;"))
+        assertTrue(html.contains("&lt;img src=x onerror=alert(1)&gt;"))
+        assertTrue(html.contains("Maya &lt;Admin&gt;&#39;s &amp; Co"))
+        assertTrue(html.contains("Pause &amp; breathe &lt;script&gt;x()&lt;/script&gt;<br/>You showed up steadily."))
+    }
+
+    @Test
+    fun moodReportGenerator_escapeHtmlStripsControlCharsAndEscapesEntities() {
+        assertEquals(
+            "&lt;a href=&quot;x&quot;&gt;O&#39;Neill &amp; Co&lt;/a&gt;",
+            com.example.data.MoodReportGenerator.escapeHtml("<a href=\"x\">O'Neill & Co\u0000</a>")
+        )
+    }
+
+    @Test
     fun moodType_everyAffirmationHasQuoteAndAuthor() {
         com.example.data.model.MoodType.entries.forEach { mood ->
             assertTrue("Missing authored quotes for ${mood.id}", mood.authoredQuotes.isNotEmpty())

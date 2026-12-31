@@ -108,6 +108,7 @@ object StillspaceRoutes {
     const val ROUTE_SETTINGS = "settings"
     const val ROUTE_PRIVACY = "privacy_policy"
     const val ROUTE_TERMS = "terms"
+    const val ROUTE_CREDITS = "credits"
 }
 
 fun moodIcon(mood: MoodType): ImageVector = when (mood) {

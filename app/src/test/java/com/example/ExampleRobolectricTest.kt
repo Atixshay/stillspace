@@ -5,6 +5,7 @@ import android.content.pm.ApplicationInfo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.MoodReportGenerator
 import com.example.data.PinSecurity
@@ -129,5 +130,29 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Stillspace is locked").assertIsDisplayed()
         composeTestRule.onNodeWithText("Too many attempts. Locked for 30s.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `credits screen renders team names and validates github links`() {
+        assertTrue(com.example.ui.screens.isAllowedCreditsUrl("https://github.com/Arct-Development"))
+        assertTrue(com.example.ui.screens.isAllowedCreditsUrl("https://github.com/Atixshay"))
+        assertFalse(com.example.ui.screens.isAllowedCreditsUrl("http://github.com/Atixshay"))
+        assertFalse(com.example.ui.screens.isAllowedCreditsUrl("https://evil.example/Atixshay"))
+        assertFalse(com.example.ui.screens.isAllowedCreditsUrl("javascript:alert(1)"))
+
+        composeTestRule.setContent {
+            StillspaceTheme {
+                com.example.ui.screens.CreditsScreen(
+                    backLabel = "Back to settings",
+                    onBack = {}
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Arct Developments").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("github.com/Arct-Development").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Atishay").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("github.com/Atixshay").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Vedika").performScrollTo().assertIsDisplayed()
     }
 }

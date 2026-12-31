@@ -84,6 +84,7 @@ fun SettingsScreen(
     onPrivacyLockClick: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
     onOpenTerms: () -> Unit,
+    onOpenCredits: () -> Unit,
     onSignOut: () -> Unit
 ) {
     val extended = LocalStillspaceColors.current
@@ -749,7 +750,18 @@ fun SettingsScreen(
                         modifier = Modifier.testTag("settings_terms_link")
                     ) {
                         Text(
-                            text = "Terms & Conditions",
+                            text = "Terms",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            textDecoration = TextDecoration.Underline
+                        )
+                    }
+                    TextButton(
+                        onClick = onOpenCredits,
+                        modifier = Modifier.testTag("settings_credits_link")
+                    ) {
+                        Text(
+                            text = "Credits",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
                             textDecoration = TextDecoration.Underline

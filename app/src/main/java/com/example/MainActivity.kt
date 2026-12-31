@@ -79,6 +79,7 @@ import com.example.ui.components.StillspaceBottomNav
 import com.example.ui.components.StillspaceRoutes
 import com.example.ui.screens.ChikaraAiScreen
 import com.example.ui.screens.CircleScreen
+import com.example.ui.screens.CreditsScreen
 import com.example.ui.screens.DailyMoodTrackerScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.JournalCornerScreen
@@ -366,13 +367,19 @@ private fun AuthenticatedStillspaceApp(
             userName = memberName,
             aiInsight = aiInsight
         )
+        val bodyHtml = MoodReportGenerator.buildEmailHtml(
+            report = report,
+            userName = memberName,
+            aiInsight = aiInsight
+        )
         val result = GmailMoodSheetSender.sendMoodSheetEmail(
             accessToken = accessToken,
             toEmail = recipient,
             subject = "Stillspace ${report.title}",
             bodyText = body,
             csvAttachmentName = "stillspace_mood_sheet_${report.periodKey}.csv",
-            csvContent = csv
+            csvContent = csv,
+            bodyHtml = bodyHtml
         )
         result.onSuccess {
             val monthToMark = if (report.periodType == ReportPeriodType.MONTHLY) report.periodKey else null
@@ -480,13 +487,19 @@ private fun AuthenticatedStillspaceApp(
                 userName = memberName,
                 aiInsight = null
             )
+            val bodyHtml = MoodReportGenerator.buildEmailHtml(
+                report = prevReport,
+                userName = memberName,
+                aiInsight = null
+            )
             val sendResult = GmailMoodSheetSender.sendMoodSheetEmail(
                 accessToken = outcome.accessToken,
                 toEmail = recipient,
                 subject = "Stillspace ${prevReport.title}",
                 bodyText = body,
                 csvAttachmentName = "stillspace_mood_sheet_${prevReport.periodKey}.csv",
-                csvContent = csv
+                csvContent = csv,
+                bodyHtml = bodyHtml
             )
             if (sendResult.isSuccess) {
                 viewModel.completeMoodEmailSuccess(
@@ -536,6 +549,7 @@ private fun AuthenticatedStillspaceApp(
     val isKeyboardOpen = WindowInsets.isImeVisible
     val showBottomBar = currentRoute != StillspaceRoutes.ROUTE_PRIVACY &&
         currentRoute != StillspaceRoutes.ROUTE_TERMS &&
+        currentRoute != StillspaceRoutes.ROUTE_CREDITS &&
         !isKeyboardOpen
 
     val handleTopBarLockClick: () -> Unit = {
@@ -742,6 +756,7 @@ private fun AuthenticatedStillspaceApp(
                     onPrivacyLockClick = handleTopBarLockClick,
                     onOpenPrivacyPolicy = { navController.navigate(StillspaceRoutes.ROUTE_PRIVACY) },
                     onOpenTerms = { navController.navigate(StillspaceRoutes.ROUTE_TERMS) },
+                    onOpenCredits = { navController.navigate(StillspaceRoutes.ROUTE_CREDITS) },
                     onSignOut = {
                         viewModel.pauseAudioForSignOut()
                         onSignOutRequested()
@@ -758,6 +773,13 @@ private fun AuthenticatedStillspaceApp(
 
             composable(StillspaceRoutes.ROUTE_TERMS) {
                 TermsScreen(
+                    backLabel = "Back to settings",
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(StillspaceRoutes.ROUTE_CREDITS) {
+                CreditsScreen(
                     backLabel = "Back to settings",
                     onBack = { navController.popBackStack() }
                 )

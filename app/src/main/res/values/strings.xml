@@ -9,4 +9,8 @@
     <string name="cd_toggle_audio">Toggle ambient soundscape</string>
     <string name="cd_close">Close</string>
     <string name="cd_delete_entry">Delete journal entry</string>
+    <string name="cd_external_link">Open link in browser</string>
+    <string name="credits_eyebrow">The people behind Stillspace</string>
+    <string name="credits_title">Credits</string>
+    <string name="credits_intro">Stillspace is crafted with care for quiet moments, honest reflection, and private emotional wellness.</string>
 </resources>
